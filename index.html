@@ -188,11 +188,19 @@
     background:var(--card);border-radius:12px;box-shadow:var(--shadow);
     padding:12px 14px;margin-bottom:14px;
   }
-  .pantau-bar label{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px}
-  .pantau-bar select{
-    width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);
-    border-radius:8px;background:var(--card);font-size:15px;
+  .pantau-judul{font-weight:600;font-size:13.5px;margin-bottom:8px}
+  .pantau-gulung{
+    display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
   }
+  .pantau-chip{
+    flex:0 0 auto;scroll-snap-align:start;min-height:44px;padding:9px 16px;
+    border-radius:999px;border:1.5px solid var(--line);background:var(--surface-2);
+    font-weight:600;font-size:14px;color:var(--text);
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .pantau-chip.active{background:var(--blue);border-color:var(--blue);color:#fff}
+  .pantau-kosong{font-size:13.5px;color:var(--text-2)}
   .pantau-note{font-size:12.5px;color:var(--text-2);margin-top:7px}
 
   /* ---------- Home / Fanpage ---------- */
@@ -227,23 +235,36 @@
     min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;
     background:var(--card);font-weight:600;
   }
+  .kota-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   .kota-box{
-    margin-top:14px;border:1px solid var(--line);border-radius:12px;
-    padding:14px;background:var(--surface-2);
+    border:1px solid var(--line);border-radius:12px;min-width:0;
+    background:var(--surface-2);overflow:hidden;
   }
-  .kota-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .kota-box.terbuka{grid-column:1 / -1}
+  .kota-toggle{
+    width:100%;display:flex;align-items:flex-start;gap:8px;text-align:left;
+    padding:12px;min-height:76px;
+  }
+  .kota-toggle:hover{background:var(--blue-soft)}
+  .kota-toggle .kota-info{flex:1;min-width:0}
+  .kota-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .kota-nama{font-family:"Poppins","Inter",sans-serif;font-size:16px;font-weight:600;overflow-wrap:anywhere}
-  .kota-jumlah{font-size:13px;color:var(--text-2);white-space:nowrap}
+  .kota-jumlah{font-size:13px;color:var(--text-2);white-space:nowrap;font-weight:600}
   .kota-progres-teks{font-size:13px;color:var(--text-2);margin-top:2px}
   .kota-progres-teks b{color:var(--green-text)}
-  .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 12px}
+  .kota-chevron{color:var(--text-2);font-size:14px;transition:transform .2s ease;flex:none}
+  .kota-box.terbuka .kota-chevron{transform:rotate(180deg)}
+  .kota-isi{padding:0 12px 12px}
+  .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:2px 0 12px}
   .bar > div{height:100%;border-radius:99px;background:var(--green);transition:width .4s ease}
-  .chip-range-wrap{display:flex;flex-wrap:wrap;gap:8px}
+  .chip-range-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .chip-range{
-    flex:1 1 118px;max-width:170px;border-radius:10px;padding:9px 10px;
-    font-size:12.5px;line-height:1.4;background:var(--card);
+    border-radius:10px;padding:12px;min-width:0;min-height:112px;
+    font-size:13px;line-height:1.5;background:var(--card);
+    display:flex;flex-direction:column;gap:3px;
   }
-  .chip-range .r-judul{font-weight:700;font-size:13px}
+  .chip-range .btn{margin-top:auto}
+  .chip-range .r-judul{font-weight:700;font-size:14px;overflow-wrap:anywhere}
   .chip-range .r-status{display:flex;align-items:center;gap:5px;margin-top:2px}
   .chip-range.selesai{border:1.5px solid var(--green);background:var(--green-soft);color:var(--green-text)}
   .chip-range.aktif{border:1.5px solid var(--blue);background:var(--blue-soft)}
@@ -337,8 +358,16 @@
   .catatan-sandi{margin-top:14px}
   .karyawan-card{
     background:var(--card);border-radius:12px;box-shadow:var(--shadow);
-    padding:16px;margin-top:14px;
+    margin-top:10px;overflow:hidden;
   }
+  .karyawan-toggle{
+    width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+    padding:14px 16px;min-height:72px;
+  }
+  .karyawan-toggle:hover{background:var(--blue-soft)}
+  .karyawan-isi{padding:0 16px 16px}
+  .karyawan-chevron{color:var(--text-2);font-size:15px;flex:none;transition:transform .2s ease}
+  .karyawan-card.terbuka .karyawan-chevron{transform:rotate(180deg)}
   .karyawan-head{display:flex;align-items:flex-start;gap:12px}
   .karyawan-ikon{
     width:46px;height:46px;border-radius:50%;flex:none;
@@ -449,7 +478,6 @@
   <div class="login-card">
     <div class="login-logo" aria-hidden="true"><i class="fa-brands fa-facebook-f"></i></div>
     <h1 id="auth-judul">Masuk</h1>
-    <p class="login-sub" id="auth-sub">Masuk dengan username karyawan untuk mencatat posting grup.</p>
     <div class="auth-tab" role="tablist" aria-label="Masuk atau daftar">
       <button type="button" role="tab" data-mode-auth="masuk" class="active">Masuk</button>
       <button type="button" role="tab" data-mode-auth="daftar">Daftar</button>
@@ -459,7 +487,6 @@
       <div class="field">
         <label for="login-username">Username</label>
         <input id="login-username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Contoh: budi">
-        <div class="hint hidden" id="hint-username">Huruf kecil, angka, titik, dan garis bawah. Tanpa email.</div>
       </div>
       <div class="field">
         <label for="login-password">Kata sandi</label>
@@ -494,11 +521,6 @@
 
   <main class="wrap">
     <div id="app-msg"></div>
-    <div id="pantau-bar" class="pantau-bar hidden">
-      <label for="pilih-karyawan-pantau">Memantau karyawan</label>
-      <select id="pilih-karyawan-pantau" aria-label="Pilih karyawan yang dipantau"></select>
-      <div class="pantau-note">Mode pantau admin: Home, Fanpage, Riwayat, List grup, dan Catatan menampilkan data karyawan terpilih dan hanya bisa dilihat. Admin tidak menambah atau mengubah grup karyawan.</div>
-    </div>
     <div id="memuat" class="memuat">
       <div class="spinner" aria-hidden="true"></div>
       <p>Memuat data...</p>
@@ -521,9 +543,11 @@
         <button class="btn btn-primary" id="btn-tambah-grup" type="button">
           <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah grup
         </button>
+        <button class="btn btn-danger-soft" id="btn-reset-grup" type="button">
+          <i class="fa-solid fa-trash" aria-hidden="true"></i> Reset ulang grup
+        </button>
       </div>
       <div class="filter-kota" id="filter-kota"></div>
-      <p class="hitung" id="hitung-grup"></p>
       <div id="tabel-grup"></div>
     </section>
 
@@ -541,8 +565,21 @@
           <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah catatan
         </button>
       </div>
-      <p class="hitung" id="hitung-catatan"></p>
       <div id="tabel-catatan"></div>
+    </section>
+
+    <section id="tab-catatan-publik" class="tab-panel hidden" aria-label="Catatan publik">
+      <div class="subtab" role="tablist" aria-label="Jenis catatan publik">
+        <button type="button" id="sub-publik-pribadi" role="tab">Pribadi</button>
+        <button type="button" id="sub-publik-fanpage" role="tab">Fanpage</button>
+      </div>
+      <div class="toolbar">
+        <div class="search">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="cari-catatan-publik" type="search" placeholder="Cari nama, ID, catatan, atau akun" aria-label="Cari nama, ID, catatan, atau akun">
+        </div>
+      </div>
+      <div id="tabel-catatan-publik"></div>
     </section>
 
     <section id="tab-karyawan" class="tab-panel hidden" aria-label="Karyawan">
@@ -555,10 +592,6 @@
         <button class="btn btn-primary" id="btn-tambah-username" type="button">
           <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah username
         </button>
-      </div>
-      <div class="msg msg-warn catatan-sandi" role="note">
-        <i class="fa-solid fa-lock" aria-hidden="true"></i>
-        Kata sandi tidak ditampilkan dan tidak disimpan di aplikasi. Firebase Auth menyimpan kata sandi dalam bentuk hash, jadi kata sandi karyawan tidak bisa dibaca kembali. Admin cukup mengingat kata sandi awal yang dibuat di Firebase Console.
       </div>
       <div id="daftar-karyawan"></div>
     </section>
@@ -578,8 +611,11 @@
       <button type="button" class="nav-btn" data-tab="list" aria-label="List grup" title="List grup">
         <span class="pill"><i class="fa-solid fa-list" aria-hidden="true"></i></span>
       </button>
-      <button type="button" class="nav-btn" data-tab="catatan" aria-label="Catatan" title="Catatan">
+      <button type="button" class="nav-btn" id="nav-catatan" data-tab="catatan" aria-label="Catatan" title="Catatan">
         <span class="pill"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i></span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="catatan-publik" aria-label="Catatan publik" title="Catatan publik">
+        <span class="pill"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i><i class="fa-solid fa-globe" aria-hidden="true" style="font-size:10px;margin-left:2px"></i></span>
       </button>
       <button type="button" class="nav-btn hidden" id="nav-karyawan" data-tab="karyawan" aria-label="Karyawan" title="Karyawan">
         <span class="pill"><i class="fa-solid fa-users-gear" aria-hidden="true"></i></span>
@@ -655,6 +691,8 @@ const state = {
   tab: "home",
   subList: "pribadi",
   subCatatan: "pribadi",
+  subCatatanPublik: "pribadi",
+  cariCatatanPublik: { pribadi: "", fanpage: "" },
   profil: {},
   grup: { pribadi: {}, fanpage: {} },
   catatan: { pribadi: {}, fanpage: {} },
@@ -672,7 +710,11 @@ const state = {
   daftarKaryawan: {},
   cariKaryawan: "",
   detailKaryawan: {},
-  pantauUid: null
+  pantauUid: null,
+  bukaKota: { pribadi: {}, fanpage: {} },
+  bukaKotaAdmin: {},
+  bukaAkunHome: { pribadi: {}, fanpage: {} },
+  bukaKotaListAdmin: { pribadi: {}, fanpage: {} }
 };
 function adalahAdmin() { return state.username === ADMIN_USERNAME; }
 let db = null;
@@ -807,6 +849,7 @@ function tampilkanApp() {
   $("#halaman-app").classList.remove("hidden");
   $("#nama-user").textContent = state.username;
   $("#nav-karyawan").classList.toggle("hidden", !adalahAdmin());
+  $("#nav-catatan").classList.toggle("hidden", adalahAdmin());
   $("#memuat").classList.toggle("hidden", state.dataSiap);
   pindahTab(state.tab);
 }
@@ -856,7 +899,7 @@ function pasangListener() {
   }, () => {});
   listenerRefs.push(rPengaturan);
 
-  if (adalahAdmin()) {
+  {
     const gagalAdmin = err => {
       tampilMsg($("#app-msg"),
         "Data karyawan gagal dimuat. Pastikan rules Realtime Database versi terbaru " +
@@ -869,6 +912,14 @@ function pasangListener() {
       if (state.dataSiap) renderSemua();
     }, gagalAdmin);
     listenerRefs.push(rSemua);
+  }
+  if (adalahAdmin()) {
+    const gagalAdmin = err => {
+      tampilMsg($("#app-msg"),
+        "Data karyawan gagal dimuat. Pastikan rules Realtime Database versi terbaru " +
+        "di komentar README bawah file sudah dipasang, lalu muat ulang halaman." +
+        (err && err.code ? " (" + err.code + ")" : ""), "error");
+    };
     const rDaftar = db.ref("daftarKaryawan");
     rDaftar.on("value", snap => {
       state.daftarKaryawan = snap.val() || {};
@@ -893,10 +944,6 @@ function aturModeAuth(mode) {
     b.setAttribute("aria-selected", aktif ? "true" : "false");
   });
   $("#auth-judul").textContent = daftar ? "Daftar" : "Masuk";
-  $("#auth-sub").textContent = daftar
-    ? "Buat akun karyawan dengan username dan kata sandi. Tanpa email."
-    : "Masuk dengan username karyawan untuk mencatat posting grup.";
-  $("#hint-username").classList.toggle("hidden", !daftar);
   $("#field-ulangi").classList.toggle("hidden", !daftar);
   $("#login-password").setAttribute("autocomplete", daftar ? "new-password" : "current-password");
   $("#btn-masuk").textContent = daftar ? "Daftar" : "Masuk";
@@ -979,9 +1026,10 @@ $("#btn-keluar").addEventListener("click", async () => {
 });
 
 /* ================= Navigasi tab ================= */
-const JUDUL_TAB = { home: "Home", fanpage: "Fanpage", riwayat: "Riwayat", list: "List grup", catatan: "Catatan", karyawan: "Karyawan" };
+const JUDUL_TAB = { home: "Home", fanpage: "Fanpage", riwayat: "Riwayat", list: "List grup", catatan: "Catatan", "catatan-publik": "Catatan publik", karyawan: "Karyawan" };
 function pindahTab(tab) {
   if (tab === "karyawan" && !adalahAdmin()) tab = "home";
+  if (tab === "catatan" && adalahAdmin()) tab = "catatan-publik";
   state.tab = tab;
   $("#judul-tab").textContent = JUDUL_TAB[tab];
   $$(".nav-btn").forEach(b => {
@@ -1033,30 +1081,36 @@ function dataAktif() {
 }
 function renderPantauBar() {
   const bar = $("#pantau-bar");
-  const select = $("#pilih-karyawan-pantau");
-  if (!bar || !select) return;
+  const gulung = $("#pilih-karyawan-pantau");
+  if (!bar || !gulung) return;
   const admin = adalahAdmin();
   bar.classList.toggle("hidden", !admin || state.tab === "karyawan");
   if (!admin) return;
   const daftar = gabungKaryawan().filter(k => k.uid && k.data && k.username !== ADMIN_USERNAME);
   const terpilih = karyawanTerpantau();
-  select.innerHTML = daftar.length
-    ? daftar.map(k => '<option value="' + esc(k.uid) + '"' +
-        (terpilih && k.uid === terpilih.uid ? " selected" : "") + ">" +
-        esc(k.username || "Username belum tercatat") + "</option>").join("")
-    : '<option value="">Belum ada karyawan yang masuk</option>';
-  select.disabled = !daftar.length;
+  gulung.innerHTML = daftar.length
+    ? daftar.map(k => {
+        const aktif = terpilih && k.uid === terpilih.uid;
+        return '<button type="button" class="pantau-chip' + (aktif ? " active" : "") +
+          '" data-pantau-chip="' + esc(k.uid) + '" aria-pressed="' + !!aktif + '">' +
+          '<i class="fa-solid fa-circle-user" aria-hidden="true"></i>' +
+          esc(k.username || "Username belum tercatat") + "</button>";
+      }).join("")
+    : '<span class="pantau-kosong">Belum ada karyawan yang masuk.</span>';
+  $$("[data-pantau-chip]", gulung).forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.pantauUid = btn.dataset.pantauChip;
+      state.editNama = null;
+      renderSemua();
+    });
+  });
 }
-$("#pilih-karyawan-pantau").addEventListener("change", e => {
-  state.pantauUid = e.target.value || null;
-  state.editNama = null;
-  renderSemua();
-});
 
 function renderSemua() {
   if (!state.dataSiap) return;
   renderPantauBar();
   $("#btn-tambah-grup").classList.toggle("hidden", adalahAdmin());
+  $("#btn-reset-grup").classList.toggle("hidden", adalahAdmin());
   $("#btn-tambah-catatan").classList.toggle("hidden", adalahAdmin());
   $$(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + state.tab));
   renderAkun("pribadi", $("#tab-home"));
@@ -1064,6 +1118,7 @@ function renderSemua() {
   renderRiwayat();
   renderListGrup();
   renderCatatan();
+  renderCatatanPublik();
   if (adalahAdmin()) renderKaryawan();
 }
 
@@ -1080,7 +1135,8 @@ function kotaDariGrup(jenis) {
     if (!map.has(kunci)) map.set(kunci, { kota: nama, jumlah: 0 });
     map.get(kunci).jumlah += 1;
   });
-  return Array.from(map.values()).sort((a, b) => a.kota.localeCompare(b.kota, "id"));
+  return Array.from(map.values()).sort((a, b) =>
+    b.jumlah - a.jumlah || a.kota.localeCompare(b.kota, "id"));
 }
 function namaProfil(jenis) {
   const profil = dataAktif().profil;
@@ -1089,8 +1145,91 @@ function namaProfil(jenis) {
 }
 
 /* ================= Home & Fanpage ================= */
+function renderAkunAdmin(jenis, el) {
+  const daftar = gabungKaryawan().filter(k => k.username !== ADMIN_USERNAME);
+  if (!daftar.length) {
+    el.innerHTML = '<div class="card"><div class="kosong">' +
+      '<i class="fa-solid fa-users" aria-hidden="true"></i>Belum ada karyawan.</div></div>';
+    return;
+  }
+  el.innerHTML = daftar.map((k, indeks) => {
+    const ringkas = ringkasJenis(k.data || {}, jenis);
+    const profil = (k.data && k.data.profil) || {};
+    const namaAkun = String(
+      (jenis === "pribadi" ? profil.namaAkun : profil.namaFanpage) || "").trim();
+    const terbuka = state.bukaAkunHome[jenis][k.kunci] !== undefined
+      ? !!state.bukaAkunHome[jenis][k.kunci]
+      : indeks === 0;
+    let kotaHtml = "";
+    if (terbuka) {
+      kotaHtml = ringkas.kota.length
+        ? '<div class="kota-wrap">' + ringkas.kota.map(kota => {
+            const kunciBuka = k.kunci + "|" + jenis + "|" + sanitasiKunci(kota.kota);
+            const kotaTerbuka = !!state.bukaKotaAdmin[kunciBuka];
+            return '<div class="kota-box' + (kotaTerbuka ? " terbuka" : "") + '">' +
+              '<button type="button" class="kota-toggle" data-toggle-kota-home="' + esc(kunciBuka) +
+                '" aria-expanded="' + kotaTerbuka + '">' +
+                '<span class="kota-info">' +
+                  '<span class="kota-head"><span class="kota-nama">' + esc(kota.kota) + "</span>" +
+                  '<span class="kota-jumlah">' + kota.jumlah + " grup</span></span>" +
+                  '<span class="kota-progres-teks"><b>' + kota.diposting + " diposting</b> · " +
+                    kota.rangeSelesai + "/" + kota.totalRange + " range</span>" +
+                "</span>" +
+                '<i class="fa-solid fa-chevron-down kota-chevron" aria-hidden="true"></i>' +
+              "</button>" +
+              (kotaTerbuka
+                ? '<div class="kota-isi"><div class="chip-range-wrap">' +
+                  kota.daftarRange.map(r => r.ts
+                    ? '<div class="chip-range selesai"><div class="r-judul">Range ' + r.i +
+                      " · " + r.awal + "–" + r.akhir + "</div>" +
+                      '<div class="r-status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Selesai ' +
+                      esc(formatTanggal(r.ts)) + "</div></div>"
+                    : '<div class="chip-range aktif"><div class="r-judul">Range ' + r.i +
+                      " · " + r.awal + "–" + r.akhir + "</div>" +
+                      '<div class="r-status"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Belum diposting</div></div>'
+                  ).join("") +
+                  "</div></div>"
+                : "") +
+              "</div>";
+          }).join("") + "</div>"
+        : '<div class="kosong" style="padding:14px">Belum ada grup.</div>';
+    }
+    return '<article class="karyawan-card' + (terbuka ? " terbuka" : "") + '">' +
+      '<button type="button" class="karyawan-toggle" data-toggle-akun-home="' + esc(k.kunci) +
+        '" aria-expanded="' + terbuka + '">' +
+        '<span class="karyawan-ikon" aria-hidden="true"><i class="fa-solid ' +
+          (jenis === "pribadi" ? "fa-circle-user" : "fa-flag") + '"></i></span>' +
+        '<span class="karyawan-info">' +
+          '<span class="karyawan-username">' + esc(k.username || "Username belum tercatat") + "</span>" +
+          '<span class="karyawan-meta" style="display:block">' +
+            (namaAkun ? "<b>" + esc(namaAkun) + "</b> · " : "") +
+            ringkas.diposting + "/" + ringkas.totalGrup + " grup diposting</span>" +
+        "</span>" +
+        '<i class="fa-solid fa-chevron-down karyawan-chevron" aria-hidden="true"></i>' +
+      "</button>" +
+      (terbuka ? '<div class="karyawan-isi">' + kotaHtml + "</div>" : "") +
+      "</article>";
+  }).join("");
+  $$("[data-toggle-akun-home]", el).forEach(btn => {
+    btn.addEventListener("click", () => {
+      const kunci = btn.dataset.toggleAkunHome;
+      state.bukaAkunHome[jenis][kunci] =
+        btn.getAttribute("aria-expanded") !== "true";
+      renderSemua();
+    });
+  });
+  $$("[data-toggle-kota-home]", el).forEach(btn => {
+    btn.addEventListener("click", () => {
+      const kunci = btn.dataset.toggleKotaHome;
+      state.bukaKotaAdmin[kunci] = !state.bukaKotaAdmin[kunci];
+      renderSemua();
+    });
+  });
+}
+
 function renderAkun(jenis, el) {
-  const admin = adalahAdmin();
+  if (adalahAdmin()) { renderAkunAdmin(jenis, el); return; }
+  const admin = false;
   const terpantau = admin ? karyawanTerpantau() : null;
   const nama = namaProfil(jenis);
   const kotaList = kotaDariGrup(jenis);
@@ -1113,7 +1252,8 @@ function renderAkun(jenis, el) {
         (jenis === "pribadi" ? "Akun pribadi belum bernama" : "Fanpage belum bernama") + "</span>";
     }
   }
-  html += '<div class="akun-sub">' + kotaList.length + " kota</div>";
+  html += '<div class="akun-sub">' + kotaList.length + " kota · " +
+    kotaList.reduce((t, k) => t + k.jumlah, 0) + " grup</div>";
   html += "</div>";
   if (!sedangEdit && !admin) {
     if (nama) {
@@ -1152,12 +1292,13 @@ function renderAkun(jenis, el) {
       '<br><button type="button" class="btn btn-soft btn-sm" data-aksi="ke-list">Buka List grup</button></div>';
   }
 
-  kotaList.forEach(({ kota, jumlah }) => {
+  if (kotaList.length) html += '<div class="kota-wrap">';
+  kotaList.forEach(({ kota, jumlah }, indeksKota) => {
     const progresKota = (dataAktif().progres[jenis] || {})[sanitasiKunci(kota)] || {};
     const selesai = progresKota.selesai || {};
     const totalRange = Math.ceil(jumlah / ukuran);
     let diposting = 0;
-    let rangeAktif = null;
+    let rangeSelesai = 0;
     const chips = [];
     for (let i = 1; i <= totalRange; i++) {
       const awal = (i - 1) * ukuran + 1;
@@ -1165,39 +1306,70 @@ function renderAkun(jenis, el) {
       const ts = selesai[String(i)];
       if (ts) {
         diposting += akhir - awal + 1;
+        rangeSelesai += 1;
         chips.push(
           '<div class="chip-range selesai"><div class="r-judul">Range ' + i + " · " + awal + "–" + akhir + "</div>" +
           '<div class="r-status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Selesai ' +
-          esc(formatTanggal(ts)) + "</div></div>");
-      } else if (rangeAktif === null) {
-        rangeAktif = i;
+          esc(formatTanggal(ts)) + "</div>" +
+          '<button type="button" class="btn btn-ghost" data-aksi="batal-tandai" data-kota="' + esc(kota) +
+          '" data-range="' + i + '">Batalkan tanda</button></div>');
+      } else {
+        /* Karyawan bebas memilih range mana pun untuk diposting. */
         chips.push(
           '<div class="chip-range aktif"><div class="r-judul">Range ' + i + " · " + awal + "–" + akhir + "</div>" +
-          '<div class="r-status"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Sedang dikerjakan</div>' +
+          '<div class="r-status"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Belum diposting</div>' +
           (admin ? "" :
             '<button type="button" class="btn btn-primary" data-aksi="tandai" data-kota="' + esc(kota) +
             '" data-range="' + i + '" data-jumlah="' + (akhir - awal + 1) + '">Tandai selesai</button>') +
           "</div>");
-      } else {
-        chips.push(
-          '<div class="chip-range belum"><div class="r-judul">Range ' + i + " · " + awal + "–" + akhir + "</div>" +
-          '<div class="r-status">Belum</div></div>');
       }
     }
     const persen = jumlah ? Math.round((diposting / jumlah) * 100) : 0;
-    html += '<div class="kota-box">' +
-      '<div class="kota-head"><span class="kota-nama">' + esc(kota) + "</span>" +
-      '<span class="kota-jumlah">' + jumlah + " grup</span></div>" +
-      '<div class="kota-progres-teks"><b>' + diposting + " diposting</b> dari " + jumlah + " grup (" + persen + "%)</div>" +
-      '<div class="bar" role="progressbar" aria-valuenow="' + persen + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progres ' +
-        esc(kota) + '"><div style="width:' + persen + '%"></div></div>' +
-      '<div class="chip-range-wrap">' + chips.join("") + "</div></div>";
+    const kunciBuka = sanitasiKunci(kota);
+    const terbuka = state.bukaKota[jenis][kunciBuka] !== undefined
+      ? !!state.bukaKota[jenis][kunciBuka]
+      : indeksKota === 0;
+    html += '<div class="kota-box' + (terbuka ? " terbuka" : "") + '">' +
+      '<button type="button" class="kota-toggle" data-aksi="toggle-kota" data-kota="' + esc(kota) +
+        '" aria-expanded="' + terbuka + '" aria-label="' +
+        (terbuka ? "Tutup" : "Buka") + " range kota " + esc(kota) + '">' +
+        '<span class="kota-info">' +
+          '<span class="kota-head"><span class="kota-nama">' + esc(kota) + "</span>" +
+          '<span class="kota-jumlah">' + jumlah + " grup</span></span>" +
+          '<span class="kota-progres-teks"><b>' + diposting + " diposting</b> dari " + jumlah +
+            " grup (" + persen + "%) · " + rangeSelesai + "/" + totalRange + " range</span>" +
+        "</span>" +
+        '<i class="fa-solid fa-chevron-down kota-chevron" aria-hidden="true"></i>' +
+      "</button>" +
+      (terbuka
+        ? '<div class="kota-isi">' +
+          '<div class="bar" role="progressbar" aria-valuenow="' + persen + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progres ' +
+            esc(kota) + '"><div style="width:' + persen + '%"></div></div>' +
+          '<div class="chip-range-wrap">' + chips.join("") + "</div>" +
+          (totalRange > 0 && rangeSelesai === totalRange
+            ? '<button type="button" class="btn btn-soft btn-block" data-aksi="reload-range" data-kota="' +
+              esc(kota) + '" style="margin-top:12px">' +
+              '<i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Reload ulang range ' +
+              esc(kota) + "</button>"
+            : "") +
+          "</div>"
+        : "") +
+      "</div>";
   });
+  if (kotaList.length) html += "</div>";
 
   html += "</div>";
   el.innerHTML = html;
 
   /* --- interaksi --- */
+  $$('[data-aksi="toggle-kota"]', el).forEach(btn => {
+    btn.addEventListener("click", () => {
+      const kunci = sanitasiKunci(btn.dataset.kota);
+      const sekarang = btn.getAttribute("aria-expanded") === "true";
+      state.bukaKota[jenis][kunci] = !sekarang;
+      renderSemua();
+    });
+  });
   const btnEdit = $('[data-aksi="edit-nama"]', el);
   if (btnEdit) btnEdit.addEventListener("click", () => {
     state.editNama = jenis;
@@ -1254,6 +1426,11 @@ function renderAkun(jenis, el) {
       const kota = btn.dataset.kota;
       const range = Number(btn.dataset.range);
       const jumlah = Number(btn.dataset.jumlah);
+      const ya = await konfirmasi(
+        "Tandai selesai?",
+        kota + " Range " + range + " (" + jumlah + " grup) akan ditandai selesai.",
+        "Tandai selesai");
+      if (!ya) return;
       btn.disabled = true;
       btn.textContent = "Menyimpan...";
       const sekarang = Date.now();
@@ -1270,6 +1447,52 @@ function renderAkun(jenis, el) {
         btn.disabled = false;
         btn.textContent = "Tandai selesai";
         toast("Gagal menyimpan. Periksa koneksi internet lalu coba lagi.");
+      }
+    });
+  });
+  $$('[data-aksi="batal-tandai"]', el).forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const kota = btn.dataset.kota;
+      const range = Number(btn.dataset.range);
+      const ya = await konfirmasi(
+        "Batalkan tanda?",
+        "Tanda selesai " + kota + " Range " + range + " dan riwayatnya akan dihapus.",
+        "Batalkan tanda");
+      if (!ya) return;
+      btn.disabled = true;
+      try {
+        const tsTanda = (((state.progres[jenis] || {})[sanitasiKunci(kota)] || {}).selesai || {})[String(range)];
+        const cocok = Object.entries(state.riwayat || {})
+          .filter(([, r]) => r && r.jenis === jenis && r.kota === kota && Number(r.range) === range)
+          .sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+        const entri = cocok.find(([, r]) => r.ts === tsTanda) || cocok[0];
+        const updates = {};
+        updates["progres/" + jenis + "/" + sanitasiKunci(kota) + "/selesai/" + range] = null;
+        if (entri) updates["riwayat/" + entri[0]] = null;
+        await refUser().update(updates);
+        toast(kota + " Range " + range + " tanda dan riwayatnya dihapus.");
+      } catch (err) {
+        btn.disabled = false;
+        toast("Gagal membatalkan tanda. Periksa koneksi internet lalu coba lagi.");
+      }
+    });
+  });
+  $$('[data-aksi="reload-range"]', el).forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const kota = btn.dataset.kota;
+      const ya = await konfirmasi(
+        "Reload ulang range " + kota + "?",
+        "Semua tanda tanggal selesai range " + kota + " akan dihilangkan supaya bisa " +
+        "diposting ulang dari awal. Riwayat posting tetap ada.",
+        "Reload ulang");
+      if (!ya) return;
+      btn.disabled = true;
+      try {
+        await refUser("progres/" + jenis + "/" + sanitasiKunci(kota) + "/selesai").remove();
+        toast("Range " + kota + " sudah di-reload ulang. Riwayat tetap ada.");
+      } catch (err) {
+        btn.disabled = false;
+        toast("Gagal reload ulang. Periksa koneksi internet lalu coba lagi.");
       }
     });
   });
@@ -1317,8 +1540,142 @@ function renderRiwayat() {
 }
 
 /* ================= List grup ================= */
+/* List grup admin: kota digulung, dibuka muncul listnya.
+   Grup dengan ID sama dari beberapa akun ditulis sekali, akunnya digabung. */
+function grupAdminGabung(jenis) {
+  const peta = new Map();
+  gabungKaryawan()
+    .filter(k => k.username !== ADMIN_USERNAME && k.data)
+    .forEach(k => {
+      const akun = k.username || "Username belum tercatat";
+      Object.entries((k.data.grup && k.data.grup[jenis]) || {}).forEach(([key, g]) => {
+        if (!g) return;
+        const id = String(g.id || "").trim();
+        const kunci = id || normalLink(g.link);
+        if (!kunci) return;
+        if (!peta.has(kunci)) {
+          peta.set(kunci, {
+            kota: String(g.kota || "").trim(),
+            nama: String(g.nama || "").trim(),
+            id, link: String(g.link || "").trim(),
+            anggota: 0, akun: [], kunciSendiri: null
+          });
+        }
+        const baris = peta.get(kunci);
+        const anggota = Number(g.anggota) || 0;
+        if (anggota > baris.anggota) baris.anggota = anggota;
+        if (!baris.akun.includes(akun)) baris.akun.push(akun);
+        if (k.uid === state.uid) baris.kunciSendiri = key;
+      });
+    });
+  return Array.from(peta.values());
+}
+function renderListGrupAdmin(jenis) {
+  const btnPribadi = $("#sub-list-pribadi");
+  const btnFanpage = $("#sub-list-fanpage");
+  btnPribadi.textContent = "Pribadi · " + grupAdminGabung("pribadi").length;
+  btnFanpage.textContent = "Fanpage · " + grupAdminGabung("fanpage").length;
+  btnPribadi.classList.toggle("active", jenis === "pribadi");
+  btnFanpage.classList.toggle("active", jenis === "fanpage");
+  btnPribadi.setAttribute("aria-selected", jenis === "pribadi");
+  btnFanpage.setAttribute("aria-selected", jenis === "fanpage");
+  $("#btn-reset-grup").innerHTML =
+    '<i class="fa-solid fa-trash" aria-hidden="true"></i> Reset ulang grup ' + LABEL_JENIS[jenis];
+  $("#filter-kota").classList.add("hidden");
+  const inputCari = $("#cari-grup");
+  inputCari.placeholder = "Cari nama, ID, atau akun";
+  if (document.activeElement !== inputCari) inputCari.value = state.cariGrup[jenis];
+
+  const kata = state.cariGrup[jenis].trim().toLowerCase();
+  const semua = grupAdminGabung(jenis).filter(g => !kata ||
+    g.nama.toLowerCase().includes(kata) ||
+    g.id.toLowerCase().includes(kata) ||
+    g.kota.toLowerCase().includes(kata) ||
+    g.akun.join(", ").toLowerCase().includes(kata));
+
+  const wadah = $("#tabel-grup");
+  if (!semua.length) {
+    wadah.innerHTML = '<div class="card"><div class="kosong">' +
+      '<i class="fa-solid fa-users" aria-hidden="true"></i>Belum ada grup.</div></div>';
+    return;
+  }
+  const perKota = new Map();
+  semua.forEach(g => {
+    const kunci = g.kota.toLowerCase();
+    if (!perKota.has(kunci)) perKota.set(kunci, { kota: g.kota, grup: [] });
+    perKota.get(kunci).grup.push(g);
+  });
+  const kotaList = Array.from(perKota.values())
+    .sort((a, b) => b.grup.length - a.grup.length ||
+      a.kota.localeCompare(b.kota, "id"));
+
+  wadah.innerHTML = '<div class="kota-wrap" style="margin-top:14px">' +
+    kotaList.map(({ kota, grup }, indeks) => {
+      const kunciBuka = sanitasiKunci(kota);
+      const terbuka = state.bukaKotaListAdmin[jenis][kunciBuka] !== undefined
+        ? !!state.bukaKotaListAdmin[jenis][kunciBuka]
+        : indeks === 0;
+      const baris = grup
+        .slice()
+        .sort((a, b) => (b.anggota || 0) - (a.anggota || 0) ||
+          a.nama.localeCompare(b.nama, "id"))
+        .map(g => {
+          const milikSendiri = !adalahAdmin() && g.kunciSendiri;
+          return (milikSendiri
+              ? '<tr data-ubah-grup="' + esc(g.kunciSendiri) + '" tabindex="0">'
+              : "<tr>") +
+            "<td>" + esc(g.nama) + "</td>" +
+            '<td class="td-id">' + esc(g.id) + "</td>" +
+            "<td>" + (g.anggota ? esc(g.anggota.toLocaleString("id-ID")) : "-") + "</td>" +
+            "<td>" + esc(g.akun.join(", ")) + "</td>" +
+            '<td class="td-link"><a href="' + esc(g.link) +
+              '" target="_blank" rel="noopener noreferrer">Link</a></td></tr>';
+        }).join("");
+      return '<div class="kota-box' + (terbuka ? " terbuka" : "") + '">' +
+        '<button type="button" class="kota-toggle" data-toggle-kota-list="' + esc(kota) +
+          '" aria-expanded="' + terbuka + '">' +
+          '<span class="kota-info">' +
+            '<span class="kota-head"><span class="kota-nama">' + esc(kota) + "</span>" +
+            '<span class="kota-jumlah">' + grup.length + " grup</span></span>" +
+          "</span>" +
+          '<i class="fa-solid fa-chevron-down kota-chevron" aria-hidden="true"></i>' +
+        "</button>" +
+        (terbuka
+          ? '<div class="kota-isi"><div class="tabel-card"><table><thead><tr>' +
+            '<th style="width:32%">Nama grup</th><th style="width:20%">ID grup</th>' +
+            '<th style="width:16%">Anggota</th><th style="width:20%">Akun</th>' +
+            '<th style="width:12%">Link</th>' +
+            "</tr></thead><tbody>" + baris + "</tbody></table></div></div>"
+          : "") +
+        "</div>";
+    }).join("") + "</div>";
+
+  $$("[data-ubah-grup]", wadah).forEach(tr => {
+    const buka = () => {
+      const g = daftarGrup(jenis).find(x => x.key === tr.dataset.ubahGrup);
+      if (g) bukaFormGrup(jenis, g);
+    };
+    tr.addEventListener("click", e => {
+      if (e.target.closest("a")) return;
+      buka();
+    });
+    tr.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); buka(); }
+    });
+  });
+  $$("[data-toggle-kota-list]", wadah).forEach(btn => {
+    btn.addEventListener("click", () => {
+      const kunci = sanitasiKunci(btn.dataset.toggleKotaList);
+      state.bukaKotaListAdmin[jenis][kunci] =
+        btn.getAttribute("aria-expanded") !== "true";
+      renderListGrup();
+    });
+  });
+}
+
 function renderListGrup() {
   const jenis = state.subList;
+  renderListGrupAdmin(jenis); return;
   const semua = daftarGrup(jenis);
   const btnPribadi = $("#sub-list-pribadi");
   const btnFanpage = $("#sub-list-fanpage");
@@ -1359,12 +1716,16 @@ function renderListGrup() {
     .filter(g => !kata ||
       String(g.nama || "").toLowerCase().includes(kata) ||
       String(g.id || "").toLowerCase().includes(kata))
-    .sort((a, b) =>
-      String(a.kota).localeCompare(String(b.kota), "id") ||
-      String(a.nama).localeCompare(String(b.nama), "id"));
+    .sort((a, b) => {
+      const jumlahKota = nama => {
+        const k = kotaList.find(x => x.kota.toLowerCase() === String(nama || "").toLowerCase());
+        return k ? k.jumlah : 0;
+      };
+      return jumlahKota(b.kota) - jumlahKota(a.kota) ||
+        String(a.kota).localeCompare(String(b.kota), "id") ||
+        String(a.nama).localeCompare(String(b.nama), "id");
+    });
 
-  $("#hitung-grup").textContent =
-    "Menampilkan " + tampil.length + " dari " + semua.length + " grup " + LABEL_JENIS[jenis] + ".";
 
   const wadah = $("#tabel-grup");
   if (!semua.length) {
@@ -1421,6 +1782,26 @@ $("#cari-grup").addEventListener("input", e => {
   renderListGrup();
 });
 $("#btn-tambah-grup").addEventListener("click", () => bukaFormGrup(state.subList, null));
+$("#btn-reset-grup").addEventListener("click", async () => {
+  if (adalahAdmin()) return;
+  const jenis = state.subList;
+  const lain = jenis === "pribadi" ? "Fanpage" : "Pribadi";
+  const jumlah = daftarGrup(jenis).length;
+  const ya = await konfirmasi(
+    "Reset ulang grup " + LABEL_JENIS[jenis] + "?",
+    "Semua data grup " + LABEL_JENIS[jenis] + " akun " + state.username +
+    " akan dihapus (" + jumlah + " grup). Grup " + lain + " tidak ikut terhapus. " +
+    "Grup akun lain juga tidak ikut terhapus; grup yang sama dengan akun lain " +
+    "hanya kehilangan nama akun " + state.username + ".",
+    "Reset ulang");
+  if (!ya) return;
+  try {
+    await refUser("grup/" + jenis).remove();
+    toast("Semua data grup " + LABEL_JENIS[jenis] + " akun " + state.username + " sudah dihapus.");
+  } catch (err) {
+    toast("Gagal reset grup. Periksa koneksi internet lalu coba lagi.");
+  }
+});
 
 function grupDobel(jenis, id, link, kecualiKey) {
   return daftarGrup(jenis).some(g =>
@@ -1452,6 +1833,9 @@ function bukaFormGrup(jenis, grupEdit) {
       '<div class="field"><label for="fg-link">Link grup</label>' +
         '<input id="fg-link" type="url" autocomplete="off" placeholder="https://facebook.com/groups/3847561029" value="' +
         esc(edit ? grupEdit.link : "") + '"></div>' +
+      '<div class="field"><label for="fg-anggota">Jumlah anggota</label>' +
+        '<input id="fg-anggota" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" placeholder="Contoh: 312000" value="' +
+        esc(edit && grupEdit.anggota ? grupEdit.anggota : "") + '"></div>' +
       '<div class="sheet-actions">' +
         (edit ? '<button type="button" class="btn btn-danger-soft btn-hapus" data-hapus>Hapus</button>' : "") +
         '<button type="button" class="btn btn-ghost" data-tutup>Batal</button>' +
@@ -1460,8 +1844,8 @@ function bukaFormGrup(jenis, grupEdit) {
     "</form>" +
     (edit ? "" :
     '<div data-panel-impor class="hidden">' +
-      '<p class="hint" style="margin:0 0 10px">Tempel JSON dengan format seperti ini, atau pilih file .json:</p>' +
-      '<code class="contoh">[{"kota":"Malang","nama":"Kost Malang Kota","id":"3847561029","link":"https://facebook.com/groups/3847561029"}]</code>' +
+
+      '<code class="contoh">[{"kota":"Malang","nama":"Kost Malang Kota","id":"3847561029","anggota":312000,"link":"https://facebook.com/groups/3847561029"}]</code>' +
       '<div class="field"><label for="fg-json">JSON grup</label>' +
         '<textarea id="fg-json" placeholder="Tempel JSON di sini" spellcheck="false"></textarea></div>' +
       '<div class="file-row">' +
@@ -1479,6 +1863,7 @@ function bukaFormGrup(jenis, grupEdit) {
   pasangTutup(root);
   const msgEl = $("[data-msg]", root);
 
+
   /* ganti mode */
   $$("[data-mode]", root).forEach(btn => btn.addEventListener("click", () => {
     $$("[data-mode]", root).forEach(b => b.classList.toggle("active", b === btn));
@@ -1494,6 +1879,7 @@ function bukaFormGrup(jenis, grupEdit) {
     const nama = $("#fg-nama", root).value.trim();
     const id = $("#fg-id", root).value.trim();
     const link = $("#fg-link", root).value.trim();
+    const anggota = Math.max(0, Math.floor(Number($("#fg-anggota", root).value) || 0));
     if (!kota || !nama || !id || !link) {
       tampilMsg(msgEl, "Isi nama kota, nama grup, id grup, dan link grup.", "error");
       return;
@@ -1511,11 +1897,11 @@ function bukaFormGrup(jenis, grupEdit) {
     try {
       if (edit) {
         await refUser("grup/" + jenis + "/" + grupEdit.key)
-          .update({ kota, nama, id, link });
+          .update({ kota, nama, id, link, anggota });
         tutupModal();
         toast("Grup diperbarui.");
       } else {
-        await refUser("grup/" + jenis).push({ kota, nama, id, link, dibuat: Date.now() });
+        await refUser("grup/" + jenis).push({ kota, nama, id, link, anggota, dibuat: Date.now() });
         tutupModal();
         toast("Grup ditambahkan ke " + labelTambah(jenis) + ".");
       }
@@ -1579,13 +1965,14 @@ function bukaFormGrup(jenis, grupEdit) {
         const nama = String(item.nama == null ? "" : item.nama).trim();
         const id = String(item.id == null ? "" : item.id).trim();
         const link = String(item.link == null ? "" : item.link).trim();
+        const anggota = Math.max(0, Math.floor(Number(item.anggota) || 0));
         if (!kota || !nama || !id || !link || !/^https:\/\//i.test(link)) {
           tidakLengkap += 1; return;
         }
         if (idAda.has(id) || linkAda.has(normalLink(link))) { dilewati += 1; return; }
         idAda.add(id); linkAda.add(normalLink(link));
         const kunci = refUser("grup/" + jenis).push().key;
-        updates[kunci] = { kota, nama, id, link, dibuat: Date.now() };
+        updates[kunci] = { kota, nama, id, link, anggota, dibuat: Date.now() };
         masuk += 1;
       });
       const ringkasan = masuk + " grup ditambahkan ke " + labelTambah(jenis) + ", " +
@@ -1638,8 +2025,6 @@ function renderCatatan() {
     .sort((a, b) =>
       String(a.namaGrup || a.id).localeCompare(String(b.namaGrup || b.id), "id"));
 
-  $("#hitung-catatan").textContent =
-    "Menampilkan " + tampil.length + " dari " + semua.length + " catatan " + LABEL_JENIS[jenis] + ".";
 
   const wadah = $("#tabel-catatan");
   if (!semua.length) {
@@ -1684,6 +2069,69 @@ function renderCatatan() {
     });
   });
 }
+function renderCatatanPublik() {
+  const jenis = state.subCatatanPublik;
+  const btnPribadi = $("#sub-publik-pribadi");
+  const btnFanpage = $("#sub-publik-fanpage");
+  btnPribadi.classList.toggle("active", jenis === "pribadi");
+  btnFanpage.classList.toggle("active", jenis === "fanpage");
+  btnPribadi.setAttribute("aria-selected", jenis === "pribadi");
+  btnFanpage.setAttribute("aria-selected", jenis === "fanpage");
+  const inputCari = $("#cari-catatan-publik");
+  if (document.activeElement !== inputCari) inputCari.value = state.cariCatatanPublik[jenis];
+
+  const namaDariId = {};
+  grupAdminGabung(jenis).forEach(g => { namaDariId[String(g.id).trim()] = g.nama; });
+  const semua = [];
+  gabungKaryawan()
+    .filter(k => k.username !== ADMIN_USERNAME && k.data)
+    .forEach(k => {
+      Object.values((k.data.catatan && k.data.catatan[jenis]) || {}).forEach(c => {
+        if (!c) return;
+        semua.push({
+          akun: k.username || "Username belum tercatat",
+          id: String(c.id || ""),
+          catatan: String(c.catatan || ""),
+          namaGrup: namaDariId[String(c.id || "").trim()] || null,
+          diubah: c.diubah || 0
+        });
+      });
+    });
+  const kata = state.cariCatatanPublik[jenis].trim().toLowerCase();
+  const tampil = semua
+    .filter(c => !kata ||
+      String(c.namaGrup || "").toLowerCase().includes(kata) ||
+      c.id.toLowerCase().includes(kata) ||
+      c.catatan.toLowerCase().includes(kata) ||
+      c.akun.toLowerCase().includes(kata))
+    .sort((a, b) => String(a.namaGrup || a.id).localeCompare(String(b.namaGrup || b.id), "id") ||
+      a.akun.localeCompare(b.akun, "id"));
+
+  const wadah = $("#tabel-catatan-publik");
+  if (!tampil.length) {
+    wadah.innerHTML = '<div class="card"><div class="kosong">' +
+      '<i class="fa-solid fa-note-sticky" aria-hidden="true"></i>Belum ada catatan publik.</div></div>';
+    return;
+  }
+  wadah.innerHTML = '<div class="tabel-card"><table><thead><tr>' +
+    '<th style="width:28%">Nama grup</th><th style="width:18%">ID grup</th>' +
+    '<th style="width:36%">Catatan</th><th style="width:18%">Akun</th>' +
+    "</tr></thead><tbody>" +
+    tampil.map(c =>
+      "<tr><td>" + (c.namaGrup ? esc(c.namaGrup) :
+        '<span class="nama-belum">Belum ada di List grup</span>') + "</td>" +
+      '<td class="td-id">' + esc(c.id) + "</td>" +
+      '<td class="td-catatan">' + esc(c.catatan) + "</td>" +
+      "<td>" + esc(c.akun) + "</td></tr>"
+    ).join("") +
+    "</tbody></table></div>";
+}
+$("#sub-publik-pribadi").addEventListener("click", () => { state.subCatatanPublik = "pribadi"; renderCatatanPublik(); });
+$("#sub-publik-fanpage").addEventListener("click", () => { state.subCatatanPublik = "fanpage"; renderCatatanPublik(); });
+$("#cari-catatan-publik").addEventListener("input", e => {
+  state.cariCatatanPublik[state.subCatatanPublik] = e.target.value;
+  renderCatatanPublik();
+});
 $("#sub-catatan-pribadi").addEventListener("click", () => { state.subCatatan = "pribadi"; renderCatatan(); });
 $("#sub-catatan-fanpage").addEventListener("click", () => { state.subCatatan = "fanpage"; renderCatatan(); });
 $("#cari-catatan").addEventListener("input", e => {
@@ -1803,23 +2251,28 @@ function ringkasJenis(data, jenis) {
   let totalGrup = 0;
   let diposting = 0;
   const kota = Array.from(petaKota.values())
-    .sort((a, b) => a.kota.localeCompare(b.kota, "id"))
+    .sort((a, b) => b.jumlah - a.jumlah || a.kota.localeCompare(b.kota, "id"))
     .map(({ kota: namaKota, jumlah }) => {
       const selesai = ((progresObj[sanitasiKunci(namaKota)] || {}).selesai) || {};
       const totalRange = Math.ceil(jumlah / ukuran);
       let rangeSelesai = 0;
       let kotaDiposting = 0;
+      const daftarRange = [];
       for (let i = 1; i <= totalRange; i++) {
-        if (selesai[String(i)]) {
+        const awal = (i - 1) * ukuran + 1;
+        const akhir = Math.min(i * ukuran, jumlah);
+        const ts = selesai[String(i)] || null;
+        if (ts) {
           rangeSelesai += 1;
-          kotaDiposting += Math.min(i * ukuran, jumlah) - ((i - 1) * ukuran + 1) + 1;
+          kotaDiposting += akhir - awal + 1;
         }
+        daftarRange.push({ i, awal, akhir, ts });
       }
       totalGrup += jumlah;
       diposting += kotaDiposting;
       return {
         kota: namaKota, jumlah, diposting: kotaDiposting,
-        rangeSelesai, totalRange,
+        rangeSelesai, totalRange, daftarRange,
         persen: jumlah ? Math.round((kotaDiposting / jumlah) * 100) : 0
       };
     });
@@ -1871,25 +2324,53 @@ function htmlProgresJenis(label, ringkas) {
     '"><div style="width:' + ringkas.persen + '%"></div></div></div>';
 }
 
-function htmlDetailKaryawan(pribadi, fanpage) {
-  const bagian = (judul, ringkas) => {
+function htmlDetailKaryawan(karyawan, pribadi, fanpage) {
+  const bagian = (judul, jenis, ringkas) => {
     let html = "<h3>" + esc(judul) + "</h3>";
     if (!ringkas.kota.length) {
       return html + '<div class="detail-kosong">Belum ada grup.</div>';
     }
+    html += '<div class="kota-wrap" style="margin-top:8px">';
     ringkas.kota.forEach(k => {
-      html += '<div class="detail-kota"><div class="baris"><b>' + esc(k.kota) + "</b>" +
-        "<span>" + k.diposting + " dari " + k.jumlah + " grup</span></div>" +
-        '<div class="baris"><span>Range selesai</span><span>' +
-        k.rangeSelesai + " dari " + k.totalRange + " range (" + k.persen + "%)</span></div>" +
-        '<div class="bar" role="progressbar" aria-valuenow="' + k.persen +
-        '" aria-valuemin="0" aria-valuemax="100" aria-label="Progres ' + esc(k.kota) +
-        '"><div style="width:' + k.persen + '%"></div></div></div>';
+      const kunciBuka = karyawan.kunci + "|" + jenis + "|" + sanitasiKunci(k.kota);
+      const terbuka = !!state.bukaKotaAdmin[kunciBuka];
+      html += '<div class="kota-box' + (terbuka ? " terbuka" : "") + '">' +
+        '<button type="button" class="kota-toggle" data-toggle-kota-admin="' + esc(kunciBuka) +
+          '" aria-expanded="' + terbuka + '" aria-label="' +
+          (terbuka ? "Tutup" : "Buka") + " range kota " + esc(k.kota) + '">' +
+          '<span class="kota-info">' +
+            '<span class="kota-head"><span class="kota-nama">' + esc(k.kota) + "</span>" +
+            '<span class="kota-jumlah">' + k.jumlah + " grup</span></span>" +
+            '<span class="kota-progres-teks"><b>' + k.diposting + " diposting</b> dari " +
+              k.jumlah + " grup (" + k.persen + "%) · " +
+              k.rangeSelesai + "/" + k.totalRange + " range</span>" +
+          "</span>" +
+          '<i class="fa-solid fa-chevron-down kota-chevron" aria-hidden="true"></i>' +
+        "</button>" +
+        (terbuka
+          ? '<div class="kota-isi">' +
+            '<div class="bar" role="progressbar" aria-valuenow="' + k.persen +
+              '" aria-valuemin="0" aria-valuemax="100" aria-label="Progres ' + esc(k.kota) +
+              '"><div style="width:' + k.persen + '%"></div></div>' +
+            '<div class="chip-range-wrap">' +
+            k.daftarRange.map(r => r.ts
+              ? '<div class="chip-range selesai"><div class="r-judul">Range ' + r.i +
+                " · " + r.awal + "–" + r.akhir + "</div>" +
+                '<div class="r-status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Selesai ' +
+                esc(formatTanggal(r.ts)) + "</div></div>"
+              : '<div class="chip-range aktif"><div class="r-judul">Range ' + r.i +
+                " · " + r.awal + "–" + r.akhir + "</div>" +
+                '<div class="r-status"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Belum diposting</div></div>'
+            ).join("") +
+            "</div></div>"
+          : "") +
+        "</div>";
     });
-    return html;
+    return html + "</div>";
   };
   return '<div class="detail-karyawan">' +
-    bagian("Akun pribadi", pribadi) + bagian("Fanpage", fanpage) + "</div>";
+    bagian("Akun pribadi", "pribadi", pribadi) +
+    bagian("Fanpage", "fanpage", fanpage) + "</div>";
 }
 
 function renderKaryawan() {
@@ -1960,42 +2441,51 @@ function renderKaryawan() {
       : "Belum ada riwayat posting";
     const detailTerbuka = !!state.detailKaryawan[k.kunci];
 
-    return '<article class="karyawan-card">' +
-      '<div class="karyawan-head">' +
-        '<div class="karyawan-ikon" aria-hidden="true"><i class="fa-solid fa-circle-user"></i></div>' +
-        '<div class="karyawan-info">' +
-          '<div class="karyawan-username">' + esc(namaTampil) + "</div>" +
-          "<div>" + badgeAdmin + status + "</div>" +
+    const totalGrupAkun = k.pribadi.totalGrup + k.fanpage.totalGrup;
+    const totalDipostingAkun = k.pribadi.diposting + k.fanpage.diposting;
+    return '<article class="karyawan-card' + (detailTerbuka ? " terbuka" : "") + '">' +
+      '<button type="button" class="karyawan-toggle" data-detail-karyawan="' + esc(k.kunci) +
+        '" aria-expanded="' + detailTerbuka + '" aria-label="' +
+        (detailTerbuka ? "Tutup" : "Buka") + " akun " + esc(namaTampil) + '">' +
+        '<span class="karyawan-ikon" aria-hidden="true"><i class="fa-solid fa-circle-user"></i></span>' +
+        '<span class="karyawan-info">' +
+          '<span class="karyawan-username">' + esc(namaTampil) + "</span>" +
+          "<span>" + badgeAdmin + status + "</span>" +
+          '<span class="karyawan-meta" style="display:block">' +
+            "<b>" + totalDipostingAkun + " diposting</b> dari " + totalGrupAkun + " grup" +
+            (k.terakhir
+              ? " · terakhir " + esc(k.terakhir.kota) + " Range " + esc(k.terakhir.range)
+              : "") +
+          "</span>" +
+        "</span>" +
+        '<i class="fa-solid fa-chevron-down karyawan-chevron" aria-hidden="true"></i>' +
+      "</button>" +
+      (detailTerbuka
+        ? '<div class="karyawan-isi">' +
           '<div class="karyawan-meta">Akun pribadi: <b>' +
             esc(String(k.profil.namaAkun || "").trim() || "Belum bernama") + "</b><br>" +
             "Fanpage: <b>" +
             esc(String(k.profil.namaFanpage || "").trim() || "Belum bernama") + "</b><br>" +
             esc(terakhirMasuk) + "</div>" +
-        "</div>" +
-      "</div>" +
-      htmlProgresJenis("Akun pribadi", k.pribadi) +
-      htmlProgresJenis("Fanpage", k.fanpage) +
-      '<div class="karyawan-meta">' + terakhirPosting + "<br>Riwayat: <b>" +
-        k.riwayat.length + " kali</b> tandai selesai</div>" +
-      '<div class="baris-sandi"><i class="fa-solid fa-lock" aria-hidden="true"></i>' +
-        "<span>Kata sandi: <b>tidak tersimpan di aplikasi</b></span></div>" +
-      '<div class="aksi-karyawan">' +
-        (k.uid && k.data && k.username !== ADMIN_USERNAME
-          ? '<button type="button" class="btn btn-primary btn-sm" data-pantau-karyawan="' + esc(k.uid) + '">' +
-            '<i class="fa-solid fa-eye" aria-hidden="true"></i>Pantau</button>'
-          : "") +
-        '<button type="button" class="btn btn-soft btn-sm" data-detail-karyawan="' + esc(k.kunci) + '">' +
-          '<i class="fa-solid ' + (detailTerbuka ? "fa-chevron-up" : "fa-chevron-down") +
-          '" aria-hidden="true"></i>' + (detailTerbuka ? "Tutup detail" : "Lihat detail per kota") +
-        "</button>" +
-        (k.kunciDaftar
-          ? '<button type="button" class="btn btn-danger-soft btn-sm btn-hapus-daftar" ' +
-            'data-hapus-daftar="' + esc(k.kunciDaftar) + '" data-username="' + esc(k.username) +
-            '" aria-label="Hapus ' + esc(k.username) + ' dari daftar" title="Hapus dari daftar">' +
-            '<i class="fa-solid fa-trash" aria-hidden="true"></i></button>'
-          : "") +
-      "</div>" +
-      (detailTerbuka ? htmlDetailKaryawan(k.pribadi, k.fanpage) : "") +
+          htmlProgresJenis("Akun pribadi", k.pribadi) +
+          htmlProgresJenis("Fanpage", k.fanpage) +
+          '<div class="karyawan-meta">' + terakhirPosting + "<br>Riwayat: <b>" +
+            k.riwayat.length + " kali</b> tandai selesai</div>" +
+          '<div class="aksi-karyawan">' +
+            (k.uid && k.data && k.username !== ADMIN_USERNAME
+              ? '<button type="button" class="btn btn-primary btn-sm" data-pantau-karyawan="' + esc(k.uid) + '">' +
+                '<i class="fa-solid fa-eye" aria-hidden="true"></i>Pantau di Home</button>'
+              : "") +
+            (k.kunciDaftar
+              ? '<button type="button" class="btn btn-danger-soft btn-sm btn-hapus-daftar" ' +
+                'data-hapus-daftar="' + esc(k.kunciDaftar) + '" data-username="' + esc(k.username) +
+                '" aria-label="Hapus ' + esc(k.username) + ' dari daftar" title="Hapus dari daftar">' +
+                '<i class="fa-solid fa-trash" aria-hidden="true"></i></button>'
+              : "") +
+          "</div>" +
+          htmlDetailKaryawan(k, k.pribadi, k.fanpage) +
+          "</div>"
+        : "") +
       "</article>";
   }).join("");
 
@@ -2005,6 +2495,13 @@ function renderKaryawan() {
       state.editNama = null;
       pindahTab("home");
       renderSemua();
+    });
+  });
+  $$("[data-toggle-kota-admin]", wadahDaftar).forEach(btn => {
+    btn.addEventListener("click", () => {
+      const kunci = btn.dataset.toggleKotaAdmin;
+      state.bukaKotaAdmin[kunci] = !state.bukaKotaAdmin[kunci];
+      renderKaryawan();
     });
   });
   $$("[data-detail-karyawan]", wadahDaftar).forEach(btn => {
@@ -2046,8 +2543,7 @@ $("#btn-tambah-username").addEventListener("click", () => {
       '<div class="field"><label for="input-tambah-username">Username</label>' +
       '<input id="input-tambah-username" type="text" autocomplete="off" ' +
       'autocapitalize="none" spellcheck="false" placeholder="Contoh: budi">' +
-      '<div class="hint">Username ini hanya masuk daftar pantau admin. ' +
-      "Karyawan tetap mendaftar sendiri di aplikasi memakai username yang sama.</div></div>" +
+      "</div>" +
       '<div class="sheet-actions">' +
         '<button type="button" class="btn btn-ghost" data-tutup>Batal</button>' +
         '<button type="submit" class="btn btn-primary">Simpan username</button>' +
@@ -2097,18 +2593,18 @@ mulaiFirebase();
   README — Database FB
 
   Rules Realtime Database (pasang di Firebase Console > Realtime Database > Rules).
-  Dengan rules ini tiap karyawan hanya bisa membaca dan menulis datanya sendiri.
-  Akun admin (admin@fbapp.local) bisa membaca data semua karyawan untuk tab
-  Karyawan, tetapi tidak bisa mengubah data karyawan lain.
+  Dengan rules ini semua karyawan yang sudah masuk bisa membaca list grup
+  semua karyawan, tetapi hanya bisa menulis datanya sendiri. Akun admin
+  (admin@fbapp.local) tidak bisa mengubah data karyawan lain.
   Jika username admin diganti, ganti juga ADMIN_USERNAME di script dan email
   admin@fbapp.local pada rules ini.
 
   {
     "rules": {
       "users": {
-        ".read": "auth != null && auth.token.email === 'admin@fbapp.local'",
+        ".read": "auth != null",
         "$uid": {
-          ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'admin@fbapp.local')",
+          ".read": "auth != null",
           ".write": "auth != null && auth.uid === $uid"
         }
       },
@@ -2135,7 +2631,7 @@ mulaiFirebase();
 
   Struktur data per karyawan (users/{uid}/...):
   - profil: { username, terakhirMasuk, namaAkun, namaFanpage }
-  - grup/{pribadi|fanpage}/{pushId}: { kota, nama, id, link, dibuat }
+  - grup/{pribadi|fanpage}/{pushId}: { kota, nama, id, link, anggota, dibuat }
   - catatan/{pribadi|fanpage}/{idGrupSanitasi}: { id, catatan, diubah }
   - progres/{pribadi|fanpage}/{kotaSanitasi}: { kota, selesai: { "1": timestamp } }
   - riwayat/{pushId}: { ts, jenis, kota, range, jumlah }

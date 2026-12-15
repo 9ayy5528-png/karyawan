@@ -1,0 +1,6 @@
+# Kunci penuh Firebase, hanya di komputer admin. Jangan pernah di-commit.
+serviceAccountKey.json
+**/serviceAccountKey.json
+*-firebase-adminsdk-*.json
+
+node_modules/

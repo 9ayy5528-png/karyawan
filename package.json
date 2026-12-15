@@ -1,0 +1,1 @@
+{"dependencies":{"firebase-admin":"^12.7.0"},"description":"Alat admin untuk mereset kata sandi karyawan Database FB (project fbkaryawan).","engines":{"node":">=18"},"main":"reset-kata-sandi.js","name":"reset-kata-sandi-database-fb","private":true,"scripts":{"reset":"node reset-kata-sandi.js"},"version":"1.0.0"}

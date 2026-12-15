@@ -67,7 +67,7 @@
   :focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px;border-radius:8px}
   .hidden{display:none!important}
 
-  .wrap{max-width:550px;margin:0 auto;padding:0 12px}
+  .wrap{max-width:550px;margin:0 auto;padding-left:12px;padding-right:12px}
 
   /* ---------- Login ---------- */
   .login-wrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px 12px}
@@ -157,7 +157,7 @@
     background:var(--surface-2);color:var(--text);font-size:14px;font-weight:600;
   }
   .btn-keluar:hover{background:var(--line)}
-  main{padding:14px 0 calc(var(--nav-h) + 28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  main{padding-top:14px;padding-bottom:calc(var(--nav-h) + 44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:16px}
   .card + .card{margin-top:14px}
 
@@ -183,6 +183,17 @@
     width:48px;height:38px;border-radius:19px;
   }
   .nav-btn.active .pill{background:var(--blue-soft)}
+
+  .pantau-bar{
+    background:var(--card);border-radius:12px;box-shadow:var(--shadow);
+    padding:12px 14px;margin-bottom:14px;
+  }
+  .pantau-bar label{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px}
+  .pantau-bar select{
+    width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:8px;background:var(--card);font-size:15px;
+  }
+  .pantau-note{font-size:12.5px;color:var(--text-2);margin-top:7px}
 
   /* ---------- Home / Fanpage ---------- */
   .akun-head{display:flex;align-items:flex-start;gap:12px}
@@ -483,6 +494,11 @@
 
   <main class="wrap">
     <div id="app-msg"></div>
+    <div id="pantau-bar" class="pantau-bar hidden">
+      <label for="pilih-karyawan-pantau">Memantau karyawan</label>
+      <select id="pilih-karyawan-pantau" aria-label="Pilih karyawan yang dipantau"></select>
+      <div class="pantau-note">Mode pantau admin: Home, Fanpage, Riwayat, List grup, dan Catatan menampilkan data karyawan terpilih dan hanya bisa dilihat. Admin tidak menambah atau mengubah grup karyawan.</div>
+    </div>
     <div id="memuat" class="memuat">
       <div class="spinner" aria-hidden="true"></div>
       <p>Memuat data...</p>
@@ -655,7 +671,8 @@ const state = {
   semuaUser: {},
   daftarKaryawan: {},
   cariKaryawan: "",
-  detailKaryawan: {}
+  detailKaryawan: {},
+  pantauUid: null
 };
 function adalahAdmin() { return state.username === ADMIN_USERNAME; }
 let db = null;
@@ -774,7 +791,7 @@ function mulaiFirebase() {
       lepasListener();
       state.user = null; state.uid = null; state.username = "";
       state.dataSiap = false;
-      state.semuaUser = {}; state.daftarKaryawan = {}; state.detailKaryawan = {};
+      state.semuaUser = {}; state.daftarKaryawan = {}; state.detailKaryawan = {}; state.pantauUid = null;
       if (state.tab === "karyawan") state.tab = "home";
       tampilkanLogin();
     }
@@ -974,11 +991,73 @@ function pindahTab(tab) {
   });
   $$(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + tab || !state.dataSiap));
   window.scrollTo({ top: 0 });
+  if (state.dataSiap) renderPantauBar();
 }
 $$(".nav-btn").forEach(b => b.addEventListener("click", () => pindahTab(b.dataset.tab)));
 
+/* Admin hanya memantau: tab data menampilkan karyawan terpilih, bukan data admin. */
+function karyawanTerpantau() {
+  if (!adalahAdmin()) return null;
+  const daftar = gabungKaryawan().filter(k => k.uid && k.data && k.username !== ADMIN_USERNAME);
+  if (!daftar.length) { state.pantauUid = null; return null; }
+  let terpilih = daftar.find(k => k.uid === state.pantauUid);
+  if (!terpilih) {
+    terpilih = daftar[0];
+    state.pantauUid = terpilih.uid;
+  }
+  return terpilih;
+}
+function dataAktif() {
+  if (!adalahAdmin()) {
+    return {
+      profil: state.profil, grup: state.grup, catatan: state.catatan,
+      progres: state.progres, riwayat: state.riwayat, ukuranRange: state.ukuranRange
+    };
+  }
+  const k = karyawanTerpantau();
+  const d = (k && k.data) || {};
+  const ukuranMentah = (d.pengaturan && d.pengaturan.ukuranRange) || {};
+  const ukuranRange = {};
+  ["pribadi", "fanpage"].forEach(j => {
+    const n = Number(ukuranMentah[j]);
+    ukuranRange[j] = [5, 10, 15, 20].includes(n) ? n : 20;
+  });
+  return {
+    profil: d.profil || {},
+    grup: { pribadi: (d.grup && d.grup.pribadi) || {}, fanpage: (d.grup && d.grup.fanpage) || {} },
+    catatan: { pribadi: (d.catatan && d.catatan.pribadi) || {}, fanpage: (d.catatan && d.catatan.fanpage) || {} },
+    progres: { pribadi: (d.progres && d.progres.pribadi) || {}, fanpage: (d.progres && d.progres.fanpage) || {} },
+    riwayat: d.riwayat || {},
+    ukuranRange
+  };
+}
+function renderPantauBar() {
+  const bar = $("#pantau-bar");
+  const select = $("#pilih-karyawan-pantau");
+  if (!bar || !select) return;
+  const admin = adalahAdmin();
+  bar.classList.toggle("hidden", !admin || state.tab === "karyawan");
+  if (!admin) return;
+  const daftar = gabungKaryawan().filter(k => k.uid && k.data && k.username !== ADMIN_USERNAME);
+  const terpilih = karyawanTerpantau();
+  select.innerHTML = daftar.length
+    ? daftar.map(k => '<option value="' + esc(k.uid) + '"' +
+        (terpilih && k.uid === terpilih.uid ? " selected" : "") + ">" +
+        esc(k.username || "Username belum tercatat") + "</option>").join("")
+    : '<option value="">Belum ada karyawan yang masuk</option>';
+  select.disabled = !daftar.length;
+}
+$("#pilih-karyawan-pantau").addEventListener("change", e => {
+  state.pantauUid = e.target.value || null;
+  state.editNama = null;
+  renderSemua();
+});
+
 function renderSemua() {
   if (!state.dataSiap) return;
+  renderPantauBar();
+  $("#btn-tambah-grup").classList.toggle("hidden", adalahAdmin());
+  $("#btn-tambah-catatan").classList.toggle("hidden", adalahAdmin());
   $$(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + state.tab));
   renderAkun("pribadi", $("#tab-home"));
   renderAkun("fanpage", $("#tab-fanpage"));
@@ -990,7 +1069,7 @@ function renderSemua() {
 
 /* ================= Data turunan ================= */
 function daftarGrup(jenis) {
-  return Object.entries(state.grup[jenis] || {}).map(([key, g]) => ({ key, ...g }));
+  return Object.entries(dataAktif().grup[jenis] || {}).map(([key, g]) => ({ key, ...g }));
 }
 function kotaDariGrup(jenis) {
   const map = new Map();
@@ -1004,33 +1083,39 @@ function kotaDariGrup(jenis) {
   return Array.from(map.values()).sort((a, b) => a.kota.localeCompare(b.kota, "id"));
 }
 function namaProfil(jenis) {
-  const n = jenis === "pribadi" ? state.profil.namaAkun : state.profil.namaFanpage;
+  const profil = dataAktif().profil;
+  const n = jenis === "pribadi" ? profil.namaAkun : profil.namaFanpage;
   return String(n || "").trim();
 }
 
 /* ================= Home & Fanpage ================= */
 function renderAkun(jenis, el) {
+  const admin = adalahAdmin();
+  const terpantau = admin ? karyawanTerpantau() : null;
   const nama = namaProfil(jenis);
   const kotaList = kotaDariGrup(jenis);
-  const ukuran = state.ukuranRange[jenis];
-  const sedangEdit = state.editNama === jenis;
+  const ukuran = dataAktif().ukuranRange[jenis];
+  const sedangEdit = !admin && state.editNama === jenis;
 
   let html = '<div class="card">';
   html += '<div class="akun-head">';
   html += '<div class="akun-ikon" aria-hidden="true"><i class="fa-solid ' +
     (jenis === "pribadi" ? "fa-circle-user" : "fa-flag") + '"></i></div>';
   html += '<div class="akun-info">';
-  html += '<div class="akun-jenis">' + (jenis === "pribadi" ? "Akun pribadi" : "Fanpage") + "</div>";
+  html += '<div class="akun-jenis">' + (jenis === "pribadi" ? "Akun pribadi" : "Fanpage") +
+    (admin ? " · karyawan " + esc(terpantau ? (terpantau.username || "belum tercatat") : "belum ada") : "") + "</div>";
   if (nama) {
     html += '<div class="akun-nama">' + esc(nama) + "</div>";
   } else {
     html += '<div class="akun-nama kosong">Belum diberi nama</div>';
-    html += '<span class="badge-kuning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>' +
-      (jenis === "pribadi" ? "Akun pribadi belum bernama" : "Fanpage belum bernama") + "</span>";
+    if (!admin) {
+      html += '<span class="badge-kuning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>' +
+        (jenis === "pribadi" ? "Akun pribadi belum bernama" : "Fanpage belum bernama") + "</span>";
+    }
   }
   html += '<div class="akun-sub">' + kotaList.length + " kota</div>";
   html += "</div>";
-  if (!sedangEdit) {
+  if (!sedangEdit && !admin) {
     if (nama) {
       html += '<button type="button" class="icon-btn" data-aksi="edit-nama" aria-label="Ubah nama" title="Ubah nama">' +
         '<i class="fa-solid fa-pen" aria-hidden="true"></i></button>';
@@ -1054,19 +1139,21 @@ function renderAkun(jenis, el) {
   }
 
   html += '<div class="range-row"><label for="ukuran-' + jenis + '">Grup per range</label>' +
-    '<select id="ukuran-' + jenis + '" data-ukuran>' +
+    '<select id="ukuran-' + jenis + '" data-ukuran' + (admin ? " disabled" : "") + ">" +
     [5, 10, 15, 20].map(n =>
       '<option value="' + n + '"' + (n === ukuran ? " selected" : "") + ">" + n + " grup</option>").join("") +
     "</select></div>";
 
   if (!kotaList.length) {
     html += '<div class="kosong"><i class="fa-solid fa-city" aria-hidden="true"></i>' +
-      "Belum ada kota. Tambahkan grup di tab List grup." +
+      (admin
+        ? (terpantau ? "Karyawan ini belum punya grup." : "Belum ada karyawan yang bisa dipantau.")
+        : "Belum ada kota. Tambahkan grup di tab List grup.") +
       '<br><button type="button" class="btn btn-soft btn-sm" data-aksi="ke-list">Buka List grup</button></div>';
   }
 
   kotaList.forEach(({ kota, jumlah }) => {
-    const progresKota = (state.progres[jenis] || {})[sanitasiKunci(kota)] || {};
+    const progresKota = (dataAktif().progres[jenis] || {})[sanitasiKunci(kota)] || {};
     const selesai = progresKota.selesai || {};
     const totalRange = Math.ceil(jumlah / ukuran);
     let diposting = 0;
@@ -1087,8 +1174,10 @@ function renderAkun(jenis, el) {
         chips.push(
           '<div class="chip-range aktif"><div class="r-judul">Range ' + i + " · " + awal + "–" + akhir + "</div>" +
           '<div class="r-status"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Sedang dikerjakan</div>' +
-          '<button type="button" class="btn btn-primary" data-aksi="tandai" data-kota="' + esc(kota) +
-          '" data-range="' + i + '" data-jumlah="' + (akhir - awal + 1) + '">Tandai selesai</button></div>');
+          (admin ? "" :
+            '<button type="button" class="btn btn-primary" data-aksi="tandai" data-kota="' + esc(kota) +
+            '" data-range="' + i + '" data-jumlah="' + (akhir - awal + 1) + '">Tandai selesai</button>') +
+          "</div>");
       } else {
         chips.push(
           '<div class="chip-range belum"><div class="r-judul">Range ' + i + " · " + awal + "–" + akhir + "</div>" +
@@ -1147,6 +1236,7 @@ function renderAkun(jenis, el) {
   }
   const selectUkuran = $("[data-ukuran]", el);
   selectUkuran.addEventListener("change", async () => {
+    if (adalahAdmin()) return;
     const nilai = Number(selectUkuran.value);
     state.ukuranRange[jenis] = nilai;
     renderSemua();
@@ -1188,13 +1278,14 @@ function renderAkun(jenis, el) {
 /* ================= Riwayat ================= */
 function renderRiwayat() {
   const el = $("#tab-riwayat");
-  const items = Object.values(state.riwayat || {})
+  const items = Object.values(dataAktif().riwayat || {})
     .filter(r => r && r.ts)
     .sort((a, b) => b.ts - a.ts);
   if (!items.length) {
     el.innerHTML = '<div class="card"><div class="kosong">' +
       '<i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>' +
-      "Belum ada riwayat posting.</div></div>";
+      (adalahAdmin() ? "Karyawan ini belum ada riwayat posting." : "Belum ada riwayat posting.") +
+      "</div></div>";
     return;
   }
   const perHari = new Map();
@@ -1279,7 +1370,10 @@ function renderListGrup() {
   if (!semua.length) {
     wadah.innerHTML = '<div class="card"><div class="kosong">' +
       '<i class="fa-solid fa-users" aria-hidden="true"></i>' +
-      "Belum ada grup di " + LABEL_JENIS[jenis] + ". Klik “Tambah grup” untuk menambah.</div></div>";
+      (adalahAdmin()
+        ? "Karyawan ini belum punya grup " + LABEL_JENIS[jenis] + "."
+        : "Belum ada grup di " + LABEL_JENIS[jenis] + ". Klik “Tambah grup” untuk menambah.") +
+      "</div></div>";
     return;
   }
   if (!tampil.length) {
@@ -1294,7 +1388,10 @@ function renderListGrup() {
     "</tr></thead><tbody>";
   tampil.forEach(g => {
     const linkTampil = String(g.link || "").replace(/^https:\/\//i, "");
-    html += '<tr data-key="' + esc(g.key) + '" tabindex="0" aria-label="Ubah grup ' + esc(g.nama) + '">' +
+    html += adalahAdmin()
+      ? "<tr>"
+      : '<tr data-key="' + esc(g.key) + '" tabindex="0" aria-label="Ubah grup ' + esc(g.nama) + '">';
+    html += "" +
       '<td class="td-kota">' + esc(g.kota) + "</td>" +
       "<td>" + esc(g.nama) + "</td>" +
       '<td class="td-id">' + esc(g.id) + "</td>" +
@@ -1303,7 +1400,7 @@ function renderListGrup() {
   });
   html += "</tbody></table></div>";
   wadah.innerHTML = html;
-  $$("tbody tr", wadah).forEach(tr => {
+  if (!adalahAdmin()) $$("tbody tr", wadah).forEach(tr => {
     const buka = () => {
       const g = semua.find(x => x.key === tr.dataset.key);
       if (g) bukaFormGrup(jenis, g);
@@ -1332,6 +1429,7 @@ function grupDobel(jenis, id, link, kecualiKey) {
 }
 
 function bukaFormGrup(jenis, grupEdit) {
+  if (adalahAdmin()) { toast("Admin hanya memantau, tidak menambah atau mengubah grup karyawan."); return; }
   const edit = !!grupEdit;
   const judul = edit ? "Ubah grup" : "Tambah grup ke " + labelTambah(jenis);
   const root = bukaModal(
@@ -1529,7 +1627,7 @@ function renderCatatan() {
   const inputCari = $("#cari-catatan");
   if (document.activeElement !== inputCari) inputCari.value = state.cariCatatan[jenis];
 
-  const semua = Object.entries(state.catatan[jenis] || {})
+  const semua = Object.entries(dataAktif().catatan[jenis] || {})
     .map(([key, c]) => ({ key, ...c, namaGrup: namaGrupDariId(jenis, c.id) }));
   const kata = state.cariCatatan[jenis].trim().toLowerCase();
   const tampil = semua
@@ -1547,7 +1645,10 @@ function renderCatatan() {
   if (!semua.length) {
     wadah.innerHTML = '<div class="card"><div class="kosong">' +
       '<i class="fa-solid fa-note-sticky" aria-hidden="true"></i>' +
-      "Belum ada catatan. Klik “Tambah catatan” untuk menambah.</div></div>";
+      (adalahAdmin()
+        ? "Karyawan ini belum punya catatan."
+        : "Belum ada catatan. Klik “Tambah catatan” untuk menambah.") +
+      "</div></div>";
     return;
   }
   if (!tampil.length) {
@@ -1560,8 +1661,11 @@ function renderCatatan() {
     '<th style="width:34%">Nama grup</th><th style="width:22%">ID grup</th>' +
     '<th style="width:44%">Catatan</th></tr></thead><tbody>';
   tampil.forEach(c => {
-    html += '<tr data-key="' + esc(c.key) + '" tabindex="0" aria-label="Ubah catatan grup ' +
-      esc(c.namaGrup || c.id) + '">' +
+    html += adalahAdmin()
+      ? "<tr>"
+      : '<tr data-key="' + esc(c.key) + '" tabindex="0" aria-label="Ubah catatan grup ' +
+        esc(c.namaGrup || c.id) + '">';
+    html += "" +
       "<td>" + (c.namaGrup ? esc(c.namaGrup)
         : '<span class="nama-belum">Belum ada di List grup</span>') + "</td>" +
       '<td class="td-id">' + esc(c.id) + "</td>" +
@@ -1569,7 +1673,7 @@ function renderCatatan() {
   });
   html += "</tbody></table></div>";
   wadah.innerHTML = html;
-  $$("tbody tr", wadah).forEach(tr => {
+  if (!adalahAdmin()) $$("tbody tr", wadah).forEach(tr => {
     const buka = () => {
       const c = semua.find(x => x.key === tr.dataset.key);
       if (c) bukaFormCatatan(jenis, c);
@@ -1589,6 +1693,7 @@ $("#cari-catatan").addEventListener("input", e => {
 $("#btn-tambah-catatan").addEventListener("click", () => bukaFormCatatan(state.subCatatan, null));
 
 function bukaFormCatatan(jenis, catatanEdit) {
+  if (adalahAdmin()) { toast("Admin hanya memantau, tidak menambah atau mengubah catatan karyawan."); return; }
   const edit = !!catatanEdit;
   const root = bukaModal(
     kepalaSheet(edit ? "Ubah catatan" : "Tambah catatan ke " + LABEL_JENIS[jenis]) +
@@ -1875,6 +1980,10 @@ function renderKaryawan() {
       '<div class="baris-sandi"><i class="fa-solid fa-lock" aria-hidden="true"></i>' +
         "<span>Kata sandi: <b>tidak tersimpan di aplikasi</b></span></div>" +
       '<div class="aksi-karyawan">' +
+        (k.uid && k.data && k.username !== ADMIN_USERNAME
+          ? '<button type="button" class="btn btn-primary btn-sm" data-pantau-karyawan="' + esc(k.uid) + '">' +
+            '<i class="fa-solid fa-eye" aria-hidden="true"></i>Pantau</button>'
+          : "") +
         '<button type="button" class="btn btn-soft btn-sm" data-detail-karyawan="' + esc(k.kunci) + '">' +
           '<i class="fa-solid ' + (detailTerbuka ? "fa-chevron-up" : "fa-chevron-down") +
           '" aria-hidden="true"></i>' + (detailTerbuka ? "Tutup detail" : "Lihat detail per kota") +
@@ -1890,6 +1999,14 @@ function renderKaryawan() {
       "</article>";
   }).join("");
 
+  $$("[data-pantau-karyawan]", wadahDaftar).forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.pantauUid = btn.dataset.pantauKaryawan;
+      state.editNama = null;
+      pindahTab("home");
+      renderSemua();
+    });
+  });
   $$("[data-detail-karyawan]", wadahDaftar).forEach(btn => {
     btn.addEventListener("click", () => {
       const kunci = btn.dataset.detailKaryawan;

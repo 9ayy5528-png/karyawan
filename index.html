@@ -414,6 +414,62 @@
   .detail-kota .bar{margin:7px 0 0}
   .detail-kosong{font-size:13.5px;color:var(--text-2)}
 
+
+  /* ---------- Pesan (laporan ke admin) ---------- */
+  [data-jenis="tambah-grup"]{--jenis:#059669;--jenis-2:#34d399;--jenis-soft:rgba(52,211,153,.14);--jenis-line:rgba(52,211,153,.45);--jenis-text:#047857}
+  [data-jenis="posting-grup"]{--jenis:#2563eb;--jenis-2:#60a5fa;--jenis-soft:rgba(96,165,250,.14);--jenis-line:rgba(96,165,250,.45);--jenis-text:#1d4ed8}
+  [data-jenis="marketplace"]{--jenis:#ea580c;--jenis-2:#fb923c;--jenis-soft:rgba(251,146,60,.15);--jenis-line:rgba(251,146,60,.45);--jenis-text:#c2410c}
+  [data-jenis="peringatan"]{--jenis:#dc2626;--jenis-2:#f87171;--jenis-soft:rgba(248,113,113,.14);--jenis-line:rgba(248,113,113,.45);--jenis-text:#b91c1c}
+  [data-jenis="lainnya"]{--jenis:#64748b;--jenis-2:#94a3b8;--jenis-soft:rgba(148,163,184,.16);--jenis-line:rgba(148,163,184,.45);--jenis-text:#475569}
+  @media (prefers-color-scheme:dark){
+    [data-jenis="tambah-grup"]{--jenis-text:#a7f3d0}
+    [data-jenis="posting-grup"]{--jenis-text:#bfdbfe}
+    [data-jenis="marketplace"]{--jenis-text:#fed7aa}
+    [data-jenis="peringatan"]{--jenis-text:#fecaca}
+    [data-jenis="lainnya"]{--jenis-text:#cbd5e1}
+  }
+  .pesan-judul{font-size:16px;font-weight:600;margin-bottom:6px}
+  .pesan-hint{font-size:13.5px;color:var(--text-2);line-height:1.55;margin:0 0 14px}
+  .pesan-jenis-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .pesan-jenis-btn{
+    display:inline-flex;align-items:center;gap:8px;min-height:42px;
+    padding:6px 15px 6px 7px;border-radius:999px;font-size:13.5px;font-weight:700;
+    background:var(--jenis-soft);border:1.5px solid var(--jenis-line);color:var(--jenis-text);
+    opacity:.55;transition:opacity .15s,box-shadow .15s;
+  }
+  .pesan-jenis-btn .ikon-jenis,.chip-jenis .ikon-jenis{
+    width:24px;height:24px;border-radius:50%;flex:none;color:#fff;font-size:11px;
+    background:linear-gradient(135deg,var(--jenis-2),var(--jenis));
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .pesan-jenis-btn:hover{opacity:.85}
+  .pesan-jenis-btn.active{opacity:1;box-shadow:0 4px 14px var(--jenis-soft);border-color:var(--jenis)}
+  .chip-jenis{
+    display:inline-flex;align-items:center;gap:7px;border-radius:999px;
+    padding:4px 13px 4px 5px;font-size:12px;font-weight:700;line-height:1.4;
+    background:var(--jenis-soft);border:1px solid var(--jenis-line);color:var(--jenis-text);
+  }
+  .chip-jenis .ikon-jenis{width:19px;height:19px;font-size:9px}
+  .pesan-item{
+    background:var(--card);border-radius:14px;box-shadow:var(--shadow);
+    padding:14px 16px;margin-top:12px;border:1px solid var(--line);
+  }
+  .pesan-item.belum-dibaca{border-color:var(--jenis-line);background:linear-gradient(135deg,var(--jenis-soft),var(--card) 65%)}
+  .pesan-kepala{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .titik-pengirim{width:9px;height:9px;border-radius:50%;flex:none}
+  .pesan-dari{font-weight:700;font-size:14.5px}
+  .pesan-waktu{font-size:12.5px;color:var(--text-2);margin-left:auto;white-space:nowrap}
+  .pesan-isi{margin-top:10px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+  .pesan-kaki{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .pesan-status{font-size:12.5px;font-weight:600;color:var(--text-2)}
+  .pesan-status.belum{color:var(--jenis-text)}
+  .pesan-kaki .btn{margin-left:auto}
+  .nav-badge{
+    position:absolute;top:2px;right:calc(50% - 24px);min-width:19px;height:19px;
+    border-radius:999px;padding:0 5px;background:var(--red);color:#fff;
+    font-size:11px;font-weight:800;line-height:19px;text-align:center;
+  }
+
   /* ---------- Modal ---------- */
   .overlay{
     position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);
@@ -582,6 +638,47 @@
       <div id="tabel-catatan-publik"></div>
     </section>
 
+    <section id="tab-pesan" class="tab-panel hidden" aria-label="Pesan">
+      <div class="card">
+        <h2 class="pesan-judul">Kirim laporan ke admin</h2>
+        <p class="pesan-hint">Pengirim otomatis dari akun yang sedang masuk:
+          <b id="pesan-pengirim"></b>. Pilih jenis laporan, tulis isinya, lalu kirim.
+          Laporan masuk ke aplikasi jam admin.</p>
+        <div class="pesan-jenis-wrap" role="group" aria-label="Jenis laporan" id="pesan-jenis-wrap">
+          <button type="button" class="pesan-jenis-btn active" data-jenis="tambah-grup" data-jenis-pesan="tambah-grup" aria-pressed="true">
+            <span class="ikon-jenis"><i class="fa-solid fa-plus" aria-hidden="true"></i></span>Tambah grup
+          </button>
+          <button type="button" class="pesan-jenis-btn" data-jenis="posting-grup" data-jenis-pesan="posting-grup" aria-pressed="false">
+            <span class="ikon-jenis"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>Posting grup
+          </button>
+          <button type="button" class="pesan-jenis-btn" data-jenis="marketplace" data-jenis-pesan="marketplace" aria-pressed="false">
+            <span class="ikon-jenis"><i class="fa-solid fa-tag" aria-hidden="true"></i></span>Marketplace
+          </button>
+          <button type="button" class="pesan-jenis-btn" data-jenis="peringatan" data-jenis-pesan="peringatan" aria-pressed="false">
+            <span class="ikon-jenis"><i class="fa-solid fa-exclamation" aria-hidden="true"></i></span>Peringatan
+          </button>
+          <button type="button" class="pesan-jenis-btn" data-jenis="lainnya" data-jenis-pesan="lainnya" aria-pressed="false">
+            <span class="ikon-jenis"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></span>Lainnya
+          </button>
+        </div>
+        <div id="pesan-msg"></div>
+        <form id="form-pesan" novalidate>
+          <div class="field" style="margin-bottom:6px">
+            <label for="pesan-isi">Isi laporan</label>
+            <textarea id="pesan-isi" maxlength="2000" placeholder="Contoh: Slot pagi selesai, 20 grup Puncak masuk, 1 menunggu admin."></textarea>
+            <div class="hitung-karakter"><span id="pesan-hitung">0</span>/2000</div>
+          </div>
+          <button id="btn-kirim-pesan" class="btn btn-primary btn-block" type="submit">
+            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Kirim ke admin
+          </button>
+        </form>
+      </div>
+      <div class="card">
+        <h2 class="pesan-judul" id="pesan-riwayat-judul">Riwayat pesan terkirim</h2>
+        <div id="daftar-pesan"></div>
+      </div>
+    </section>
+
     <section id="tab-karyawan" class="tab-panel hidden" aria-label="Karyawan">
       <div id="ringkas-karyawan"></div>
       <div class="toolbar" style="margin-top:0">
@@ -617,6 +714,10 @@
       <button type="button" class="nav-btn" data-tab="catatan-publik" aria-label="Catatan publik" title="Catatan publik">
         <span class="pill"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i><i class="fa-solid fa-globe" aria-hidden="true" style="font-size:10px;margin-left:2px"></i></span>
       </button>
+      <button type="button" class="nav-btn" data-tab="pesan" aria-label="Pesan" title="Pesan">
+        <span class="pill"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></span>
+        <span class="nav-badge hidden" id="badge-pesan"></span>
+      </button>
       <button type="button" class="nav-btn hidden" id="nav-karyawan" data-tab="karyawan" aria-label="Karyawan" title="Karyawan">
         <span class="pill"><i class="fa-solid fa-users-gear" aria-hidden="true"></i></span>
       </button>
@@ -649,6 +750,22 @@ const FIREBASE_BARU = {
 /* Username akun admin. Hanya akun ini yang melihat tab Karyawan.
    Jika diganti, email admin pada rules Realtime Database juga harus diganti. */
 const ADMIN_USERNAME = "admin";
+
+/* Alamat Cloudflare Worker pemicu notifikasi ke jam.
+   ISI_URL_WORKER diganti alamat Worker setelah Worker dibuat,
+   contoh: "https://laporan-jam.namaakun.workers.dev".
+   Selama masih ISI_URL_WORKER, pesan tetap tersimpan, hanya
+   pemberitahuan ke jam yang dilewati. */
+const WORKER_URL = "ISI_URL_WORKER";
+
+/* Jenis laporan di tab Pesan (label tampil di jam). */
+const JENIS_PESAN = {
+  "tambah-grup":  { label: "Tambah grup",  ikon: "fa-plus" },
+  "posting-grup": { label: "Posting grup", ikon: "fa-bullhorn" },
+  "marketplace":  { label: "Marketplace",  ikon: "fa-tag" },
+  "peringatan":   { label: "Peringatan",   ikon: "fa-exclamation" },
+  "lainnya":      { label: "Lainnya",      ikon: "fa-ellipsis" }
+};
 
 /* ================= Util ================= */
 const $ = (s, el) => (el || document).querySelector(s);
@@ -708,6 +825,9 @@ const state = {
   /* Khusus admin */
   semuaUser: {},
   daftarKaryawan: {},
+  pesan: {},
+  jenisPesan: "tambah-grup",
+  pesanGagal: false,
   cariKaryawan: "",
   detailKaryawan: {},
   pantauUid: null,
@@ -834,6 +954,7 @@ function mulaiFirebase() {
       state.user = null; state.uid = null; state.username = "";
       state.dataSiap = false;
       state.semuaUser = {}; state.daftarKaryawan = {}; state.detailKaryawan = {}; state.pantauUid = null;
+      state.pesan = {}; state.pesanGagal = false;
       if (state.tab === "karyawan") state.tab = "home";
       tampilkanLogin();
     }
@@ -912,6 +1033,22 @@ function pasangListener() {
       if (state.dataSiap) renderSemua();
     }, gagalAdmin);
     listenerRefs.push(rSemua);
+  }
+
+  {
+    /* Tab Pesan: admin membaca semua, pengirim hanya pesannya sendiri. */
+    const qPesan = adalahAdmin()
+      ? db.ref("pesanAdmin").orderByChild("waktu").limitToLast(200)
+      : db.ref("pesanAdmin").orderByChild("dariUid").equalTo(state.uid).limitToLast(200);
+    qPesan.on("value", snap => {
+      state.pesan = snap.val() || {};
+      state.pesanGagal = false;
+      if (state.dataSiap) renderPesan();
+    }, () => {
+      state.pesanGagal = true;
+      if (state.dataSiap) renderPesan();
+    });
+    listenerRefs.push(qPesan);
   }
   if (adalahAdmin()) {
     const gagalAdmin = err => {
@@ -1026,7 +1163,7 @@ $("#btn-keluar").addEventListener("click", async () => {
 });
 
 /* ================= Navigasi tab ================= */
-const JUDUL_TAB = { home: "Home", fanpage: "Fanpage", riwayat: "Riwayat", list: "List grup", catatan: "Catatan", "catatan-publik": "Catatan publik", karyawan: "Karyawan" };
+const JUDUL_TAB = { home: "Home", fanpage: "Fanpage", riwayat: "Riwayat", list: "List grup", catatan: "Catatan", "catatan-publik": "Catatan publik", pesan: "Pesan", karyawan: "Karyawan" };
 function pindahTab(tab) {
   if (tab === "karyawan" && !adalahAdmin()) tab = "home";
   if (tab === "catatan" && adalahAdmin()) tab = "catatan-publik";
@@ -1084,7 +1221,7 @@ function renderPantauBar() {
   const gulung = $("#pilih-karyawan-pantau");
   if (!bar || !gulung) return;
   const admin = adalahAdmin();
-  bar.classList.toggle("hidden", !admin || state.tab === "karyawan");
+  bar.classList.toggle("hidden", !admin || state.tab === "karyawan" || state.tab === "pesan");
   if (!admin) return;
   const daftar = gabungKaryawan().filter(k => k.uid && k.data && k.username !== ADMIN_USERNAME);
   const terpilih = karyawanTerpantau();
@@ -1119,6 +1256,7 @@ function renderSemua() {
   renderListGrup();
   renderCatatan();
   renderCatatanPublik();
+  renderPesan();
   if (adalahAdmin()) renderKaryawan();
 }
 
@@ -2585,6 +2723,163 @@ $("#btn-tambah-username").addEventListener("click", () => {
   });
 });
 
+
+/* ================= Pesan (laporan ke admin) ================= */
+const WARNA_PENGIRIM = [
+  "linear-gradient(135deg,#38bdf8,#6366f1)",
+  "linear-gradient(135deg,#e879f9,#7c3aed)",
+  "linear-gradient(135deg,#34d399,#0d9488)",
+  "linear-gradient(135deg,#fbbf24,#f97316)",
+  "linear-gradient(135deg,#fb7185,#e11d48)",
+  "linear-gradient(135deg,#a3e635,#16a34a)"
+];
+function warnaPengirim(nama) {
+  const teks = String(nama || "");
+  let h = 0;
+  for (let i = 0; i < teks.length; i++) h = (h * 31 + teks.charCodeAt(i)) >>> 0;
+  return WARNA_PENGIRIM[h % WARNA_PENGIRIM.length];
+}
+function chipJenis(jenis) {
+  const j = JENIS_PESAN[jenis] || JENIS_PESAN.lainnya;
+  const kunci = JENIS_PESAN[jenis] ? jenis : "lainnya";
+  return '<span class="chip-jenis" data-jenis="' + kunci + '">' +
+    '<span class="ikon-jenis"><i class="fa-solid ' + j.ikon + '" aria-hidden="true"></i></span>' +
+    esc(j.label) + "</span>";
+}
+function renderPesan() {
+  const pengirim = $("#pesan-pengirim");
+  if (pengirim) pengirim.textContent = state.username;
+  $$("[data-jenis-pesan]").forEach(b => {
+    const aktif = b.dataset.jenisPesan === state.jenisPesan;
+    b.classList.toggle("active", aktif);
+    b.setAttribute("aria-pressed", aktif ? "true" : "false");
+  });
+  const judul = $("#pesan-riwayat-judul");
+  if (judul) judul.textContent = adalahAdmin() ? "Pesan masuk" : "Riwayat pesan terkirim";
+  const wadah = $("#daftar-pesan");
+  if (!wadah) return;
+  const daftar = Object.entries(state.pesan || {})
+    .filter(([, p]) => p && typeof p === "object")
+    .sort((a, b) => (Number(b[1].waktu) || 0) - (Number(a[1].waktu) || 0));
+  const belumDibaca = adalahAdmin()
+    ? daftar.filter(([, p]) => !p.dibaca).length : 0;
+  const badge = $("#badge-pesan");
+  if (badge) {
+    badge.textContent = belumDibaca > 99 ? "99+" : String(belumDibaca);
+    badge.classList.toggle("hidden", belumDibaca === 0);
+  }
+  if (state.pesanGagal) {
+    wadah.innerHTML = '<div class="kosong"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>' +
+      "Pesan gagal dimuat. Pastikan rules Realtime Database terbaru sudah dipasang, lalu muat ulang halaman.</div>";
+    return;
+  }
+  if (!daftar.length) {
+    wadah.innerHTML = '<div class="kosong"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>' +
+      (adalahAdmin() ? "Belum ada pesan masuk." : "Belum ada pesan terkirim.") + "</div>";
+    return;
+  }
+  wadah.innerHTML = daftar.map(([id, p]) => {
+    const jenis = JENIS_PESAN[p.jenis] ? p.jenis : "lainnya";
+    const waktu = Number(p.waktu) || 0;
+    const waktuTeks = waktu
+      ? formatTanggal(waktu) + " · " + formatJam(waktu) : "Baru saja";
+    let kaki = "";
+    if (adalahAdmin() && !p.dibaca) {
+      kaki = '<div class="pesan-kaki"><span class="pesan-status belum">Belum dibaca</span>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-dibaca="' + esc(id) + '">' +
+        '<i class="fa-solid fa-check" aria-hidden="true"></i> Tandai sudah dibaca</button></div>';
+    } else {
+      kaki = '<div class="pesan-kaki"><span class="pesan-status">' +
+        (p.dibaca ? "Sudah dibaca admin" : "Belum dibaca admin") + "</span></div>";
+    }
+    return '<article class="pesan-item' + (p.dibaca ? "" : " belum-dibaca") +
+      '" data-jenis="' + jenis + '">' +
+      '<div class="pesan-kepala">' + chipJenis(jenis) +
+      '<span class="titik-pengirim" style="background:' + warnaPengirim(p.dari) + '" aria-hidden="true"></span>' +
+      '<span class="pesan-dari">' + esc(p.dari || "-") + "</span>" +
+      '<span class="pesan-waktu">' + esc(waktuTeks) + "</span></div>" +
+      '<div class="pesan-isi">' + esc(p.isi || "") + "</div>" + kaki + "</article>";
+  }).join("");
+  $$("[data-dibaca]", wadah).forEach(btn => {
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        await db.ref("pesanAdmin/" + btn.dataset.dibaca + "/dibaca").set(true);
+      } catch (err) {
+        btn.disabled = false;
+        toast("Gagal menandai sudah dibaca. Periksa koneksi internet lalu coba lagi.");
+      }
+    });
+  });
+}
+$$("[data-jenis-pesan]").forEach(b => b.addEventListener("click", () => {
+  state.jenisPesan = b.dataset.jenisPesan;
+  renderPesan();
+}));
+$("#pesan-isi").addEventListener("input", e => {
+  $("#pesan-hitung").textContent = String(e.target.value.length);
+});
+$("#form-pesan").addEventListener("submit", async e => {
+  e.preventDefault();
+  const isi = $("#pesan-isi").value.trim();
+  const msg = $("#pesan-msg");
+  if (!isi) {
+    tampilMsg(msg, "Isi laporan masih kosong. Tulis dulu laporannya.", "error");
+    return;
+  }
+  if (isi.length > 2000) {
+    tampilMsg(msg, "Isi laporan terlalu panjang, maksimal 2000 huruf.", "error");
+    return;
+  }
+  tampilMsg(msg, "", "error");
+  const btn = $("#btn-kirim-pesan");
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Mengirim...';
+  let pesanId = null;
+  try {
+    const ref = db.ref("pesanAdmin").push();
+    pesanId = ref.key;
+    await ref.set({
+      dariUid: state.uid,
+      dari: state.username,
+      jenis: state.jenisPesan,
+      isi: isi,
+      waktu: firebase.database.ServerValue.TIMESTAMP,
+      dibaca: false
+    });
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Kirim ke admin';
+    tampilMsg(msg,
+      "Pesan gagal terkirim. Periksa koneksi internet dan rules Realtime Database, lalu coba lagi.",
+      "error");
+    return;
+  }
+  $("#pesan-isi").value = "";
+  $("#pesan-hitung").textContent = "0";
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Kirim ke admin';
+  /* Ketuk Worker agar jam admin bergetar. Gagal di sini tidak
+     menghilangkan pesan, karena pesan sudah tersimpan. */
+  if (!WORKER_URL || WORKER_URL.includes("ISI_URL_WORKER")) {
+    toast("Pesan terkirim dan tersimpan.");
+    return;
+  }
+  try {
+    const idToken = await state.user.getIdToken();
+    const res = await fetch(WORKER_URL.replace(/\/+$/, "") + "/kirim", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken: idToken, pesanId: pesanId })
+    });
+    if (!res.ok) throw new Error("worker " + res.status);
+    toast("Pesan terkirim. Pemberitahuan dikirim ke jam admin.");
+  } catch (err) {
+    toast("Pesan terkirim dan tersimpan, tapi pemberitahuan ke jam gagal. " +
+      "Admin tetap bisa membaca pesannya di tab Pesan.");
+  }
+});
+
 /* ================= Mulai ================= */
 mulaiFirebase();
 </script>
@@ -2599,21 +2894,10 @@ mulaiFirebase();
   Jika username admin diganti, ganti juga ADMIN_USERNAME di script dan email
   admin@fbapp.local pada rules ini.
 
-  {
-    "rules": {
-      "users": {
-        ".read": "auth != null",
-        "$uid": {
-          ".read": "auth != null",
-          ".write": "auth != null && auth.uid === $uid"
-        }
-      },
-      "daftarKaryawan": {
-        ".read": "auth != null && auth.token.email === 'admin@fbapp.local'",
-        ".write": "auth != null && auth.token.email === 'admin@fbapp.local'"
-      }
-    }
-  }
+  Rules lengkap terbaru ada di file database.rules.json yang menyertai
+  versi ini (users, daftarKaryawan, pesanAdmin, perangkatAdmin).
+  Pasang isi file itu di Firebase Console > Realtime Database > Rules,
+  lalu Publish. Tanpa rules baru, tab Pesan tidak bisa membaca pesan.
 
   Karyawan mendaftar sendiri di aplikasi lewat tab Daftar, cukup username
   dan kata sandi, tanpa email (di belakang layar username@fbapp.local;
@@ -2636,5 +2920,11 @@ mulaiFirebase();
   - progres/{pribadi|fanpage}/{kotaSanitasi}: { kota, selesai: { "1": timestamp } }
   - riwayat/{pushId}: { ts, jenis, kota, range, jumlah }
   - pengaturan/ukuranRange/{pribadi|fanpage}: 5 | 10 | 15 | 20
+
+  Pesan laporan ke admin (tab Pesan):
+  - pesanAdmin/{pushId}: { dariUid, dari, jenis, isi, waktu, dibaca }
+    jenis: tambah-grup | posting-grup | marketplace | peringatan | lainnya
+  - perangkatAdmin/{idPerangkat}: { token, diperbarui }
+    (token pemberitahuan aplikasi jam admin, hanya admin yang bisa akses)
 -->
 </html>

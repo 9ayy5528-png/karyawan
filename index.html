@@ -2872,11 +2872,13 @@ $("#form-pesan").addEventListener("submit", async e => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ idToken: idToken, pesanId: pesanId })
     });
-    if (!res.ok) throw new Error("worker " + res.status);
+    if (!res.ok) {
+      const galat = await res.json().catch(() => null);
+      throw new Error(galat && galat.pesan ? galat.pesan : "worker " + res.status);
+    }
     toast("Pesan terkirim. Pemberitahuan dikirim ke jam admin.");
   } catch (err) {
-    toast("Pesan terkirim dan tersimpan, tapi pemberitahuan ke jam gagal. " +
-      "Admin tetap bisa membaca pesannya di tab Pesan.");
+    toast("Pesan tersimpan, pemberitahuan gagal: " + err.message);
   }
 });
 
